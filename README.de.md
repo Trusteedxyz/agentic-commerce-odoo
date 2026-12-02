@@ -5,7 +5,7 @@
 KI-Agenten sind eine neue Art von Online-Käufern. Mit Trusteed, dem Netzwerk, das Unternehmen und Agenten verbindet, können sie zu Ihren Bedingungen in Ihrem Shop einkaufen.
 
 - Legen Sie Ihre Geschäftsregeln fest: wer kaufen darf, bis zu welchem Betrag, welche Kategorien Sie Agenten nicht anbieten, Preisgrenzen, Lagerbestände, die Sie vor betrügerischen Agenten schützen, und mehr.
-- Erhalten Sie signierte Belege. Jede Transaktion erzeugt einen kryptografisch signierten Beleg (JWS Ed25519), an dem sich jede Manipulation erkennen lässt und den Sie im Streitfall als Nachweis des Kaufs verwenden können. Er ist an eIDAS (EU) und an eSIGN (USA) ausgerichtet. Der Beleg ist ein Kandidat für ein fortgeschrittenes elektronisches Siegel, eine technische Einstufung, die Trusteed selbst erklärt und keine Zertifizierung durch Dritte. Er ist **kein** qualifiziertes Siegel: Heute gibt es in der Produktion weder einen qualifizierten Zeitstempel noch ein QTSP-Siegel.
+- Erhalten Sie signierte Belege. Jeder Kauf, den ein Agent per MCP über Trusteed tätigt, erzeugt einen kryptografisch signierten, überprüfbaren Beleg, in dem jede spätere Änderung seines Inhalts erkannt wird. Er hält fest, was der Agent getan hat; für sich allein ist er keine qualifizierte elektronische Signatur und kein qualifizierter Zeitstempel, sodass er kein fertiger Streitfallnachweis für eine Bank oder ein Gericht ist.
 - Sehen Sie, was Agenten tun: wie viel sie ausgeben, was sie kaufen und wie oft.
 - Sperren Sie Agenten, die gefährlich wirken oder Probleme verursachen.
 - Nehmen Sie Käufe in digitalen Währungen über das X402-Protokoll an.
@@ -26,7 +26,7 @@ KI-Agenten sind eine neue Art von Online-Käufern. Mit Trusteed, dem Netzwerk, d
 |--------------------------------------|------------------|
 | ![Assistent](screenshots/07-quick-setup-wizard.png) | ![Agent Readiness](screenshots/08-agent-readiness.png) |
 
-Jede Agententransaktion erzeugt einen signierten Vertrauensbeleg (Trust Receipt), einen Datensatz, an dem sich jede Manipulation erkennen lässt (JWS Ed25519, an eIDAS und an eSIGN ausgerichtet, ohne qualifizierten Zeitstempel). Er steht unter **My Sales → AI Sales**. Signierschlüssel und ein vollständiges Audit-Protokoll finden Sie im selben Menü **My Sales**, und der Bildschirm **Trust Center** zeigt den Gesamt-Vertrauenswert Ihres Shops.
+Jeder Kauf, den ein Agent per MCP über Trusteed tätigt, erzeugt einen signierten Vertrauensbeleg (Trust Receipt), einen Datensatz, in dem jede spätere Änderung erkannt wird (JWS Ed25519, ohne qualifizierten Zeitstempel). Er steht unter **My Sales → AI Sales**. Signierschlüssel und ein vollständiges Audit-Protokoll finden Sie im selben Menü **My Sales**, und der Bildschirm **Trust Center** zeigt den Gesamt-Vertrauenswert Ihres Shops. Andere Kaufwege (ACP REST, WebMCP, Browser-Zahlung) werden separat gemessen. Die gemessene Abdeckung wird unter /status und /api/v1/health (`trust_receipt_coverage`) veröffentlicht.
 
 ## Funktionen
 

@@ -5,7 +5,7 @@
 AI agents are a new kind of online shopper. With Trusteed, the network that connects businesses and agents, they can buy from your store on your terms.
 
 - Set your business rules: who can buy, up to what amount, which categories you don't offer to agents, price limits, stock levels that protect you from fraudulent agents, and more.
-- Get signed receipts. Every transaction produces a cryptographically signed, tamper-evident receipt (JWS Ed25519) you can use as evidence of the purchase if there's a dispute. It is aligned with eIDAS (EU) and with eSIGN (USA). The receipt is an advanced electronic seal candidate, a technical posture Trusteed declares itself and not a certification by a third party. It is **not** a qualified seal: there is no qualified timestamp or QTSP seal in production today.
+- Get signed receipts. Each agent purchase made over MCP through Trusteed produces a cryptographically signed, verifiable receipt in which any later change to its contents is detected. It records what the agent did; on its own it is not a qualified electronic signature or timestamp, so it isn't ready-made dispute evidence for a bank or court.
 - See what agents do: how much they spend, what they buy and how often.
 - Block agents that look dangerous or cause problems.
 - Digital-currency payments through the x402 protocol are in sandbox (test value only); they are not available for real purchases.
@@ -26,7 +26,7 @@ AI agents are a new kind of online shopper. With Trusteed, the network that conn
 |----------------------|------------------|
 | ![Quick Setup Wizard](screenshots/07-quick-setup-wizard.png) | ![Agent Readiness](screenshots/08-agent-readiness.png) |
 
-Every agent transaction produces a signed trust receipt, a tamper-evident record (JWS Ed25519, aligned with eIDAS and with eSIGN, without a qualified timestamp) listed under **My Sales → AI Sales**. Signing keys and a full audit log are in the same **My Sales** menu, and the **Trust Center** screen shows your store's overall trust score.
+Each agent purchase made over MCP through Trusteed produces a cryptographically signed, verifiable trust receipt, a record in which any later change is detected (JWS Ed25519, without a qualified timestamp), listed under **My Sales → AI Sales**. Signing keys and a full audit log are in the same **My Sales** menu, and the **Trust Center** screen shows your store's overall trust score. Other purchase routes (ACP REST, WebMCP, browser payment) are measured separately. Coverage is measured and published at /status and /api/v1/health (`trust_receipt_coverage`).
 
 ## Features
 

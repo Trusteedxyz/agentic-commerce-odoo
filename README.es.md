@@ -5,7 +5,7 @@
 Los agentes de IA son un tipo nuevo de comprador online. Con Trusteed, la red que conecta a negocios y agentes, pueden comprar en tu tienda con las condiciones que tú fijes.
 
 - Define tus reglas de negocio: a quién dejas comprar, hasta qué importe, qué categorías no quieres ofrecer a los agentes, límites de precio, niveles de stock que te protejan de agentes fraudulentos, y más.
-- Recibe recibos firmados. Cada transacción genera un recibo firmado criptográficamente (JWS Ed25519), en el que cualquier alteración queda a la vista, y que te sirve como evidencia de la compra si hay una disputa. Está alineado con eIDAS (UE) y con eSIGN (EE. UU.). El recibo es un candidato a sello electrónico avanzado, una postura técnica que declara el propio Trusteed y no una certificación de un tercero. **No** es un sello cualificado: hoy no hay sello de tiempo cualificado ni sello de un QTSP en producción.
+- Recibe recibos firmados. Cada compra que un agente hace por MCP a través de Trusteed genera un recibo firmado criptográficamente y verificable, en el que cualquier cambio posterior en su contenido se detecta. Registra lo que hizo el agente; por sí solo no es una firma ni un sello de tiempo electrónicos cualificados, así que no sirve como evidencia de disputa lista para un banco o un tribunal.
 - Consulta lo que hacen los agentes: cuánto gastan, qué productos compran y con qué frecuencia.
 - Bloquea a los agentes que parezcan peligrosos o den problemas.
 - Acepta compras en divisas digitales mediante el protocolo X402.
@@ -26,7 +26,7 @@ Los agentes de IA son un tipo nuevo de comprador online. Con Trusteed, la red qu
 |----------------------------------------|------------------|
 | ![Asistente](screenshots/07-quick-setup-wizard.png) | ![Agent Readiness](screenshots/08-agent-readiness.png) |
 
-Cada transacción de un agente genera un recibo de confianza firmado, un registro en el que cualquier alteración queda a la vista (JWS Ed25519, alineado con eIDAS y con eSIGN, sin sello de tiempo cualificado), listado en **Mis ventas → AI Sales**. Las claves de firma y un registro de auditoría completo están en el mismo menú **Mis ventas**, y la pantalla **Trust Center** muestra la puntuación de confianza global de tu tienda.
+Cada compra que un agente hace por MCP a través de Trusteed genera un recibo de confianza firmado criptográficamente y verificable, un registro en el que cualquier cambio posterior se detecta (JWS Ed25519, sin sello de tiempo cualificado), listado en **Mis ventas → AI Sales**. Las claves de firma y un registro de auditoría completo están en el mismo menú **Mis ventas**, y la pantalla **Trust Center** muestra la puntuación de confianza global de tu tienda. Las demás vías de compra (ACP REST, WebMCP, pago en navegador) se miden por separado. La cobertura medida se publica en /status y /api/v1/health (`trust_receipt_coverage`).
 
 ## Funcionalidades
 

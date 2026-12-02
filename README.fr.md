@@ -5,7 +5,7 @@
 Les agents IA sont un nouveau type d'acheteur en ligne. Avec Trusteed, le réseau qui met en relation les entreprises et les agents, ils peuvent acheter dans votre boutique selon vos conditions.
 
 - Définissez vos règles métier : qui peut acheter, jusqu'à quel montant, quelles catégories vous ne proposez pas aux agents, des limites de prix, des niveaux de stock qui vous protègent des agents frauduleux, et plus encore.
-- Recevez des reçus signés. Chaque transaction produit un reçu signé cryptographiquement (JWS Ed25519), dont toute altération est détectable, et que vous pouvez utiliser comme preuve de l'achat en cas de litige. Il est aligné sur eIDAS (UE) et sur eSIGN (États-Unis). Le reçu est un candidat à un cachet électronique avancé, une posture technique que Trusteed déclare lui-même et non une certification par un tiers. Ce n'est **pas** un cachet qualifié : il n'y a aujourd'hui en production ni horodatage qualifié ni cachet de QTSP.
+- Recevez des reçus signés. Chaque achat qu'un agent effectue par MCP via Trusteed génère un reçu signé cryptographiquement et vérifiable, dans lequel toute modification ultérieure de son contenu est détectée. Il enregistre ce que l'agent a fait ; à lui seul, ce n'est pas une signature ni un horodatage électroniques qualifiés, il n'est donc pas une preuve de litige prête à être présentée à une banque ou à un tribunal.
 - Voyez ce que font les agents : combien ils dépensent, ce qu'ils achètent et à quelle fréquence.
 - Bloquez les agents qui semblent dangereux ou qui posent problème.
 - Acceptez des achats en monnaies numériques grâce au protocole X402.
@@ -26,7 +26,7 @@ Les agents IA sont un nouveau type d'acheteur en ligne. Avec Trusteed, le résea
 |-----------------------------------------|------------------|
 | ![Assistant](screenshots/07-quick-setup-wizard.png) | ![Agent Readiness](screenshots/08-agent-readiness.png) |
 
-Chaque transaction d'un agent génère un reçu de confiance signé, un enregistrement dont toute altération est détectable (JWS Ed25519, aligné sur eIDAS et sur eSIGN, sans horodatage qualifié) répertorié sous **My Sales → AI Sales**. Les clés de signature et un journal d'audit complet se trouvent dans le même menu **My Sales**, et l'écran **Trust Center** affiche le score de confiance global de votre boutique.
+Chaque achat qu'un agent effectue par MCP via Trusteed génère un reçu de confiance signé cryptographiquement et vérifiable, un enregistrement dans lequel toute modification ultérieure est détectée (JWS Ed25519, sans horodatage qualifié), répertorié sous **My Sales → AI Sales**. Les clés de signature et un journal d'audit complet se trouvent dans le même menu **My Sales**, et l'écran **Trust Center** affiche le score de confiance global de votre boutique. Les autres voies d'achat (ACP REST, WebMCP, paiement dans le navigateur) sont mesurées séparément. La couverture mesurée est publiée sur /status et /api/v1/health (`trust_receipt_coverage`).
 
 ## Fonctionnalités
 
