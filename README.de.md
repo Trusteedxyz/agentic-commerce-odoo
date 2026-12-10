@@ -216,6 +216,16 @@ wäre genau die Selbsttäuschung, die diese Seite aufdecken soll.
 
 ## Änderungsprotokoll
 
+### 18.0.1.2.11
+
+- Hinzugefügt: neuer Tab „Agenturen mit Zugriff“ in den Einstellungen des Panels: Sie sehen, welche Agenturen die Daten Ihres Shops einsehen können, wann jede zuletzt zugegriffen hat und deren Zugriffsprotokoll. Einen ausstehenden Zugriff können Sie bestätigen oder jederzeit entziehen.
+- Hinzugefügt: „Verkäufe nach Agent“: die Verkäufe, die Agenten in den letzten 30 Tagen getätigt haben, nach Agent und Kanal. Erscheint, sobald Trusteed die Daten hat.
+- Hinzugefügt: eine Auswahl der Vertrauensstufe Ihrer Regeln für Agenten sowie die Möglichkeit, einen bestimmten Agenten zu sperren oder zuzulassen.
+- Geändert: Beträge der Regeln werden in der Shop-Währung statt in Cent angezeigt; der Pflichtfeld-Hinweis erscheint nur, wenn das Feld fehlt.
+- Geändert: Lässt sich eine Zahl nicht messen, zeigt das Panel „nicht gemessen“ statt 0.
+- Geändert: verständlichere Texte zu Agenten-Aktionen in den Belegen und in den Bildschirmen für Vertrauensstufen und Agenten.
+- Keine Änderungen an Datenbank oder Einstellungen: Nach dem Update ist nichts auszuführen.
+
 ### 18.0.1.2.4: Sicherheitshärtung
 
 - Gehärtet: Die Verifizierung des Agenten-Tokens weist jetzt jede unerwartet geformte Eingabe sauber zurück, statt einen internen Fehler zu riskieren. Hier ist das kein ausnutzbarer Fehler: Anders als bei anderen Plattformen dieser Familie lässt hier kein Pfad wegen dieses Fehlers eine Bestellung durch. Aus Konsistenzgründen gehärtet, nach einer Sicherheitsmeldung zum PrestaShop-Modul. Siehe [GHSA-2j2x-5q52-g48m](https://github.com/Trusteedxyz/agentic-commerce-prestashop/security/advisories/GHSA-2j2x-5q52-g48m).

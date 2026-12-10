@@ -213,6 +213,16 @@ esta página existe para cazar.
 
 ## Historial de cambios
 
+### 18.0.1.2.11
+
+- Añadido: nueva pestaña «Agencias con acceso» en Ajustes del panel: ves qué agencias pueden consultar los datos de tu tienda, cuándo accedió cada una por última vez y su registro de accesos. Puedes confirmar un acceso pendiente o retirarlo cuando quieras.
+- Añadido: «Ventas por agente»: las ventas que hicieron agentes en los últimos 30 días, por agente y por canal. Aparece cuando Trusteed tiene los datos.
+- Añadido: un selector del peldaño de confianza de tus reglas para agentes y la opción de bloquear o permitir un agente concreto.
+- Cambiado: los importes de las reglas se muestran en la moneda de la tienda y no en céntimos, y el aviso de campo obligatorio sale solo si el campo falta.
+- Cambiado: cuando una cifra no se puede medir, el panel dice «no medido» en lugar de mostrar un 0.
+- Cambiado: textos más claros de las acciones de agentes en los recibos y en las pantallas de peldaños y de agentes.
+- Sin cambios en la base de datos ni en los ajustes: no hay nada que ejecutar tras actualizar.
+
 ### 18.0.1.2.4: Refuerzo de seguridad
 
 - Endurecido: la verificación del token del agente ahora rechaza de forma limpia cualquier entrada con forma inesperada, en vez de arriesgarse a un error interno. No es un fallo explotable aquí: a diferencia de otras plataformas de esta familia, ningún camino deja pasar un pedido por ese error. Endurecido por consistencia tras un aviso de seguridad contra el módulo de PrestaShop. Ver [GHSA-2j2x-5q52-g48m](https://github.com/Trusteedxyz/agentic-commerce-prestashop/security/advisories/GHSA-2j2x-5q52-g48m).

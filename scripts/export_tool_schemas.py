@@ -182,7 +182,7 @@ TOOLS: list[dict[str, Any]] = [
             "target": "process_agent_payment",
             "backendStatus": "implemented",
             "notes": (
-                "Routed through POST /:storeSlug/mcp (checkout bucket). "
+                "Routed through POST /:storeSlug/mcp/checkout (checkout bucket). "
                 "process_agent_payment is registered in tool-bucket-registry.ts."
             ),
         },

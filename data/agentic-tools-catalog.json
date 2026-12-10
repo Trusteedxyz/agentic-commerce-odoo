@@ -170,7 +170,7 @@
       "routing": {
         "backendStatus": "implemented",
         "kind": "mcp-tool",
-        "notes": "Routed through POST /:storeSlug/mcp (checkout bucket). process_agent_payment is registered in tool-bucket-registry.ts.",
+        "notes": "Routed through POST /:storeSlug/mcp/checkout (checkout bucket). process_agent_payment is registered in tool-bucket-registry.ts.",
         "target": "process_agent_payment"
       }
     },
