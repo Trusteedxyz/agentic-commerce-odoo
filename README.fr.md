@@ -259,6 +259,7 @@ L'examen du rapport a fait apparaître un point qu'il n'avait pas signalé : un 
 - Modifié : les voies de paiement x402 et ACP sont indiquées comme « en test » (sans argent réel).
 - Modifié : quelques descriptions de règles n'emploient plus de jargon technique.
 - Modifié : les outils `get_site_map` et `get_page_content` sont désormais présentés comme de la documentation Trusteed (« Consulter le plan du site Trusteed » / « Lire une page Trusteed »), et non comme des pages de votre boutique.
+- Corrigé : attributs d'accessibilité (role) dans l'assistant de configuration.
 - Aucun changement de base de données ni de réglages : il n'y a rien à exécuter après la mise à jour.
 
 ### 18.0.1.2.11

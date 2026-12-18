@@ -260,6 +260,7 @@ Investigating the report surfaced something it did not flag: an OAuth scope (`mc
 - Changed: the x402 and ACP payment lanes are labelled as in testing (no real money).
 - Changed: a few rule descriptions no longer use technical jargon.
 - Changed: the `get_site_map` and `get_page_content` tools are now labelled as Trusteed documentation ("Look up the Trusteed site map" / "Read a Trusteed page"), not as pages of your store.
+- Fixed: accessibility attributes (role) in the setup wizard.
 - No database or settings changes: there is nothing to run after updating.
 
 ### 18.0.1.2.11
