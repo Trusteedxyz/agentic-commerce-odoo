@@ -2,6 +2,8 @@
 
 # Trusteed Agentic Commerce for Odoo
 
+Check your store first: <https://trusteed.xyz/en/audit> · Agencies and integrators: <https://trusteed.xyz/en/partners>
+
 AI agents can now shop for people. This addon lets you decide what an agent may do in your Odoo store, and keeps a signed record of what it did where a receipt is issued.
 
 Trusteed never holds your money and never sees card numbers: the addon does not process payments with real money, and your own Odoo payment methods stay as they are. The addon is free.

@@ -2,6 +2,8 @@
 
 # Trusteed Agentic Commerce pour Odoo
 
+Vérifiez d'abord votre boutique : <https://trusteed.xyz/en/audit> · Agences et intégrateurs : <https://trusteed.xyz/en/partners> (en anglais)
+
 Les agents IA peuvent désormais acheter pour les gens. Ce module vous permet de décider ce qu'un agent peut faire dans votre boutique Odoo, et conserve une trace signée de ce qu'il a fait lorsqu'un reçu est émis.
 
 Trusteed ne détient jamais votre argent et ne voit jamais de numéros de carte : le module ne traite aucun paiement en argent réel, et vos propres moyens de paiement Odoo restent inchangés. Le module est gratuit.
