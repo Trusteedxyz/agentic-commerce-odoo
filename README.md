@@ -2,6 +2,8 @@
 
 # Trusteed Agentic Commerce for Odoo
 
+[![CI](https://github.com/Trusteedxyz/agentic-commerce-odoo/actions/workflows/ci.yml/badge.svg)](https://github.com/Trusteedxyz/agentic-commerce-odoo/actions/workflows/ci.yml)
+
 Check your store first: <https://trusteed.xyz/en/audit> · Agencies and integrators: <https://trusteed.xyz/en/partners>
 
 AI agents can now shop for people. This addon lets you decide what an agent may do in your Odoo store, and keeps a signed record of what it did where a receipt is issued.
