@@ -257,6 +257,7 @@ Al investigar el informe salió a la luz algo que este no señalaba: un scope de
 - Cambiado: los textos del panel sobre los recibos ahora dicen que se emite un recibo firmado cuando una compra pasa por el checkout de Trusteed con la protección activada, en lugar de prometer uno por cada venta.
 - Cambiado: las vías de pago x402 y ACP se muestran como «en pruebas» (sin dinero real).
 - Cambiado: algunas descripciones de reglas ya no usan jerga técnica.
+- Cambiado: las herramientas `get_site_map` y `get_page_content` ahora se presentan como documentación de Trusteed («Consultar el mapa del sitio de Trusteed» / «Leer una página de Trusteed»), no como páginas de tu tienda.
 - Sin cambios en la base de datos ni en los ajustes: no hay nada que ejecutar tras actualizar.
 
 ### 18.0.1.2.11

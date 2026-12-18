@@ -260,6 +260,7 @@ Bei der Untersuchung des Berichts kam etwas zum Vorschein, das er nicht beanstan
 - Geändert: Die Texte des Panels zu Belegen sagen jetzt, dass ein signierter Beleg ausgestellt wird, wenn ein Kauf mit aktiviertem Schutz über den Trusteed-Checkout läuft, statt einen für jeden Verkauf zu versprechen.
 - Geändert: Die Zahlungswege x402 und ACP sind als „im Test“ (kein echtes Geld) gekennzeichnet.
 - Geändert: Einige Regelbeschreibungen verwenden keinen technischen Jargon mehr.
+- Geändert: Die Werkzeuge `get_site_map` und `get_page_content` sind jetzt als Trusteed-Dokumentation bezeichnet („Trusteed-Sitemap nachschlagen“ / „Eine Trusteed-Seite lesen“), nicht als Seiten Ihres Shops.
 - Keine Änderungen an Datenbank oder Einstellungen: Nach dem Update ist nichts auszuführen.
 
 ### 18.0.1.2.11
