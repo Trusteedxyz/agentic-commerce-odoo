@@ -2,15 +2,25 @@
 
 # Trusteed Agentic Commerce for Odoo
 
-AI agents are a new kind of online shopper. With Trusteed, the network that connects businesses and agents, they can buy from your store on your terms.
+AI agents can now shop for people. This addon lets you decide what an agent may do in your Odoo store, and keeps a signed record of what it did where a receipt is issued.
 
-- Set your business rules: who can buy, up to what amount, which categories you don't offer to agents, price limits, stock levels that protect you from fraudulent agents, and more.
-- Get signed receipts. Each agent purchase made over MCP through Trusteed produces a cryptographically signed, verifiable receipt in which any later change to its contents is detected. It records what the agent did; on its own it is not a qualified electronic signature or timestamp, so it isn't ready-made dispute evidence for a bank or court.
-- See what agents do: how much they spend, what they buy and how often.
-- Block agents that look dangerous or cause problems.
-- Digital-currency payments through the x402 protocol are in sandbox (test value only); they are not available for real purchases.
-- Let agents and merchants trade directly, peer to peer.
-- Check your agent readiness: a live view of whether AI agents can buy in your store today. It has three independent views (what others say, what you promise against what you do, what we've observed), and it never merges them into a single score.
+Trusteed never holds your money and never sees card numbers: the addon does not process payments with real money, and your own Odoo payment methods stay as they are. The addon is free.
+
+## What you get
+
+- **Your rules, checked when an order is confirmed.** Set limits such as a maximum order amount, blocked countries, blocked categories and business hours, and decide which agents may buy. When an order is confirmed, the addon asks Trusteed to check your rules; a blocked order is refused.
+- **Signed receipts, where one is issued.** A Trust Receipt is signed by Trusteed and any later change to it is detected. Whether a receipt is issued depends on how the purchase was made. The receipts issued are listed under **My Sales → AI Sales**. When you post a customer invoice or credit note, the addon asks Trusteed for the receipt of that order and, if there is one, attaches it to the invoice. A receipt is a verifiable record of what was done and of what your rules decided. It is not a qualified electronic signature or timestamp, so on its own it is not ready-made evidence for a bank or a court.
+- **A view of agent activity.** See which agents came, what they bought and how often, and block or allow a specific agent. Some figures appear only when Trusteed has the data; when a figure cannot be measured, the panel says "not measured".
+- **A check of what agents actually see.** **Agent Readiness** compares what your store advertises with what it actually answers, and says what could not be checked and why. It has three independent views (what others say, what you promise against what you do, what we've observed) and never merges them into a single score.
+
+### Where each part stands
+
+| State | What |
+|-------|------|
+| Available | **Agent Readiness** |
+| With guided support | Rules at order confirmation (the latest version has not yet been verified on a real Odoo), signed receipts (list and attachment to invoices), delivery and credit-note events, optional PayPal account sync, signature verification for agent requests (`verify-agent-signature`; on Odoo 18 it can only be reached from code) |
+| In testing (no real money) | Payments that an agent settles itself through Trusteed (x402) |
+| Planned | Starting ACP and AP2 payments from this addon (`dispatch-payment-acp`, `dispatch-payment-ap2`); the `sign-trust-receipt` tool |
 
 ## Screenshots
 
@@ -26,7 +36,7 @@ AI agents are a new kind of online shopper. With Trusteed, the network that conn
 |----------------------|------------------|
 | ![Quick Setup Wizard](screenshots/07-quick-setup-wizard.png) | ![Agent Readiness](screenshots/08-agent-readiness.png) |
 
-Each agent purchase made over MCP through Trusteed produces a cryptographically signed, verifiable trust receipt, a record in which any later change is detected (JWS Ed25519, without a qualified timestamp), listed under **My Sales → AI Sales**. Signing keys and a full audit log are in the same **My Sales** menu, and the **Trust Center** screen shows your store's overall trust score. Other purchase routes (ACP REST, WebMCP, browser payment) are measured separately. Coverage is measured and published at /status and /api/v1/health (`trust_receipt_coverage`).
+When a purchase goes through Trusteed's MCP checkout and the receipt is issued, it is a signed record in which any later change is detected (JWS Ed25519, without a qualified timestamp). It is listed under **My Sales → AI Sales**. Signing keys and an audit log are in the same **My Sales** menu, and the **Trust Center** screen shows your store's overall trust score. A receipt does not show who the agent or the buyer is. Purchases made over other routes are measured separately.
 
 ## Features
 
@@ -34,44 +44,43 @@ Trusteed brings a Trust Center, a signed-receipts ledger and 5 native agentic to
 
 - Trust Center: store trust score, signed trust receipts, signing keys, audit log.
 - My Sales: orders, AI-agent sales, signing keys and audit log, all in one menu.
-- 5 native AI tools exposed via `ir.actions.server` (`usage='ai_tool'`): `sign-trust-receipt`, `verify-agent-signature`, `dispatch-payment-acp`, `dispatch-payment-x402`, `dispatch-payment-ap2`. Not all five are live today, see [Native AI tool status](#native-ai-tool-status).
-- Sale order trust badge: a computed trust-score badge injected into the native `sale.order` kanban view.
-- JWS receipt auto-attachment: signed trust receipts are attached to `account.move` records automatically on posting.
+- Agent Readiness: its own menu entry, described in [The agent readiness dashboard](#the-agent-readiness-dashboard).
+- 5 native AI tools exposed via `ir.actions.server` (`usage='ai_tool'`): `sign-trust-receipt`, `verify-agent-signature`, `dispatch-payment-acp`, `dispatch-payment-x402`, `dispatch-payment-ap2`. Only some can be used today, see [Native AI tool status](#native-ai-tool-status).
+- Sale order trust badge: reserved. It is not shown in this version (it is not calculated yet).
+- Receipt auto-attachment: when you post a customer invoice or credit note, the addon asks Trusteed for the signed receipt of that order and, if one exists, attaches it to the invoice.
 - Multi-company support: it re-bootstraps silently and shows a toast when the active company changes.
 - Quick Setup wizard: a 4-step onboarding flow that connects your Odoo instance to Trusteed.
-- Fail-closed defaults: SSRF-guarded outbound calls, HTTPS only, and enforcement that never silently allows when misconfigured.
+- Fail-closed defaults: SSRF-guarded outbound calls, HTTPS only, and enforcement that never silently allows an agent order when misconfigured.
 
 ### Native AI tool status
 
-All five tools are registered on install, but only one of them is both enabled by default and backed by a deployed endpoint. Toggles live under **Settings → Trusteed**.
+All five tools are registered on install. Toggles live under **Settings → Trusteed**; the three payment tools are off until you turn them on.
 
-| Tool | Default | Status today |
-|------|---------|--------------|
-| `verify-agent-signature` | on | **Operational**: RFC 9421 signature verification |
-| `dispatch-payment-acp` | **off** | Works, but opt-in: agent-initiated payment, you enable it yourself |
-| `dispatch-payment-x402` | **off** | Sandbox only (test value, no real settlement); opt-in, you enable it yourself |
-| `sign-trust-receipt` | on | **No backend deployed yet**: always reports unavailable, whatever the toggle says. Receipts are still issued by the checkout pipeline and readable under **My Sales → AI Sales** |
-| `dispatch-payment-ap2` | **off** | **Planned; no backend deployed yet**: always reports unavailable, whatever the toggle says |
+| Tool | Default | State today |
+|------|---------|-------------|
+| `verify-agent-signature` | on | **With guided support**: Trusteed's backend checks the RFC 9421 signature; on Odoo 18 the tool can only be reached from code |
+| `dispatch-payment-x402` | **off** | **In testing (no real money)**; opt-in, you enable it yourself |
+| `dispatch-payment-acp` | **off** | **Planned**: the addon cannot start an ACP payment today. Calling the tool always ends in an error that says so, even when the toggle is on. ACP payments themselves are in testing (no real money) |
+| `dispatch-payment-ap2` | **off** | **Planned**: no backend is deployed yet, so the tool always reports itself unavailable, whatever the toggle says |
+| `sign-trust-receipt` | on | **Planned**: no backend is deployed yet, so the tool always reports itself unavailable, whatever the toggle says. Receipts are still issued by the checkout and readable under **My Sales → AI Sales** |
 
-Turning a toggle on never makes a tool with no deployed backend invocable. The toggle only preserves your preference for when that backend ships.
+Turning a toggle on never makes a tool without a deployed backend usable. The toggle only keeps your preference for when that backend ships.
 
-**Tool discovery.** `usage='ai_tool'` is fully supported by Odoo's AI App on **Odoo 19.0**. On the Odoo 18.x series this addon targets, the field exists but the AI App discovery UI may not surface these actions. They stay callable programmatically (`env.ref(...).run()`).
+**Tool discovery.** `usage='ai_tool'` is fully supported by Odoo's AI App on **Odoo 19.0**. On the Odoo 18.x series this addon targets, the field exists but the AI App discovery UI may not surface these actions. They stay callable programmatically (`env.ref(...).run()`). Only members of the Trusteed Administrator group can call them.
 
 ## Compatibility
 
 | Component | Supported |
 |-----------|-----------|
-| Odoo | 18.0 (Community or Enterprise) |
-| Python | 3.10+ |
+| Odoo | 18.0 |
 | Deployment | Odoo.sh or on-premise; **not** available on Odoo Online (SaaS), which blocks custom third-party modules |
 
 ## Requirements
 
 - Odoo 18.0, on Odoo.sh or an on-premise installation
-- Python 3.10+
 - A Trusteed account ([sign up free at trusteed.xyz](https://trusteed.xyz))
 - Odoo apps (installed automatically as dependencies): `base`, `web`, `mail`, `sale`, `account`, `stock`, `sale_stock`
-- Python package `cryptography`: declared in the manifest's `external_dependencies`, and Odoo refuses to install the addon without it. It's used for Ed25519 rule-snapshot signature verification, RFC 9421 agent-identity verification and RFC 8785 JCS canonicalization. Install it with `pip install cryptography` on the Odoo host (Odoo.sh: add it to your `requirements.txt`).
+- Python package `cryptography`: declared in the manifest's `external_dependencies`, and Odoo refuses to install the addon without it. It's used for Ed25519 verification of the rules snapshot and of agent tokens, and for RFC 8785 JCS canonicalization. Install it with `pip install cryptography` on the Odoo host (Odoo.sh: add it to your `requirements.txt`).
 
 ## Installation
 
@@ -99,7 +108,7 @@ bash bin/build-zip.sh   # outputs dist/trusteed-agentic-commerce-odoo-<version>.
 
 ### Docker / local dev
 
-The staging compose file the maintainers use (`e2e/docker/odoo-staging.yml`) lives in Trusteed's private development monorepo and is not part of this repository. To try the addon in Docker, run any standard Odoo 18 container (see the [official Odoo image](https://hub.docker.com/_/odoo)) and mount the extracted `trusteed` folder into a path listed in that container's `addons_path`.
+To try the addon in Docker, run any standard Odoo 18 container (see the [official Odoo image](https://hub.docker.com/_/odoo)) and mount the extracted `trusteed` folder into a path listed in that container's `addons_path`.
 
 Then in Odoo: **Settings → Apps → Trusteed → Install**.
 
@@ -124,16 +133,17 @@ Credentials can also be entered directly under **Settings → Trusteed**, withou
 
 ## Admin menus
 
-After installation, a **Trusteed** top-level menu appears in the Odoo Back Office:
+After installation, a **Trusteed** top-level menu appears in the Odoo Back Office for members of the Trusteed Administrator group:
 
 | Menu | Description |
 |------|--------------|
 | Quick Setup | 4-step onboarding wizard |
 | Trust Center | Store trust score overview |
-| My Sales | My Orders, AI Sales, Keys and Audit in one place |
-| Settings | Merchant ID, Bootstrap Secret, API base URL, and per-tool toggles |
+| My Sales | My orders, AI Sales, Keys and Audit in one place |
+| Agent Readiness | "Can AI agents buy here?" page, see below |
+| Settings | Merchant ID, Bootstrap Secret, API base URL, returns page address, PayPal account sync and per-tool toggles |
 
-The admin panel is a bundle shared with the WooCommerce and PrestaShop connectors, so it also contains sections the Odoo host does not expose: `inicio`, `mis-reglas`, `seguridad`, `agentes`, `payment-methods` and `merchant-center`. The Odoo client actions mount only `trust-center` and `mis-ventas`, and nothing inside those two pages links to the others. In Odoo those sections are unreachable, and the table above is the full list of what you can open from the Back Office.
+The admin panel is a bundle shared with the WooCommerce and PrestaShop connectors. The table above is the full list of what you can open from the Odoo Back Office.
 
 ## Checkout enforcement
 
@@ -142,22 +152,41 @@ Beyond the Trust Center, the addon installs an enforcement layer that runs on th
 - It intercepts sale order confirmation through all three entry paths (the UI/RPC `action_confirm`, creating an order directly with `state='sale'`, and writing `state='sale'` on an existing one), so a headless XML-RPC or JSON-RPC client cannot skip the check.
 - On each confirmation it pulls your rule snapshot from Trusteed, verifies its Ed25519 JWS signature, and caches it in-process for 5 minutes.
 - If an agent token is present it is verified offline. A BLOCK decision refuses the confirmation with a `trusteed:R0xx` error naming the rule that fired.
-- If the snapshot is unavailable, the kill-switch is on, or anything unexpected happens, the configured fallback mode decides: `strict` blocks, `balanced` and `permissive` let the order through. It never crashes the confirmation.
+- If Trusteed or your rules cannot be reached, a person's order goes through; only your own rules that apply to everyone (for example an order amount cap), applied locally from the last signed copy, can still stop it. An agent's order follows the fallback mode: `strict` blocks it; `balanced` and `permissive` let it through. Even then, an agent order carrying a token is held when the signed rules cannot be loaded or fail their signature check. The kill-switch stops agent orders only. A failure in our own code never lets an agent order through.
 - A scheduled action, "Trusteed CEL: Refresh Rule Snapshot" (`data/cron.xml`), warms that snapshot cache every 5 minutes so the first order of each interval does not pay the cold-pull latency. You can find and disable it under **Settings → Technical → Automation → Scheduled Actions**.
+
+## What leaves your store
+
+All requests use HTTPS and go to Trusteed's API (`api.trusteed.xyz` unless you set another trusteed.xyz address). In short:
+
+- **When an order is confirmed, including ordinary customers' orders with no AI agent involved** (the check needs rules that Trusteed evaluates): the order total, currency, number of lines, billing and shipping country, payment method id, coupon codes, each line's product id, quantity and unit price, and signals derived from the order (product categories, lowest stock, subscription, stored-value amount, whether the customer is a company, price difference against list price, and a yes/no flag when the shipping street looks like a PO box). Not the customer's name, email, phone or street address.
+- **Rules download**: the addon downloads your signed rules from Trusteed. A scheduled action refreshes them every 5 minutes. Only your merchant and installation identifiers travel in that request.
+- **When a Trusteed administrator runs one of the addon's AI tools**: that tool's arguments.
+- **If the order carries an agent token**: the agent identifier, the token's single-use code and its expiry, to detect a reused token.
+- **When a delivery is validated** (an outgoing transfer linked to a sale order), for every order and not only agent orders: the order id and number, the transfer id and name, the company id, the order and delivery dates, the hours between them, the total and currency, and the agent identifier when there is one.
+- **When a customer credit note is posted**: the order reference, the credit note id and number, the reversed invoice id, the amount, the currency, the company id, whether the buyer or someone else cancelled, and the agent identifier when there is one. Reversals of invoices that are unpaid or more than 90 days old are not sent.
+- **When you post a customer invoice or credit note**: a request for the receipt of that order. It carries the order reference (the invoice's source document or number) and a short-lived signed token with your merchant id, the database name and the company id. The system parameter `trusteed.jws_agent_orders_only` set to `1` limits it to invoices of agent orders.
+- **When the addon is installed or its version changes**: its version and which cart signals it can provide.
+- **If you set the returns page**: that page's address and the date you set it. Empty means nothing is sent.
+- **If you turn on Sync PayPal account** (off by default): the PayPal REST client id and secret of Odoo's PayPal provider, sent from your server to Trusteed when you turn it on and again if they change.
+- **When you open the panel**: your Bootstrap Secret is exchanged for a short-lived token to read the panel data.
+- **When you uninstall the addon**: Trusteed is told to deactivate your store. If Trusteed cannot be reached, the uninstall goes on.
 
 ## FAQ
 
-**What data is sent?** Only what enforcement rules and trust receipts require: order totals, country and agent identity. No payment card data ever passes through Trusteed. All communication uses HTTPS.
+**What data is sent?** See [What leaves your store](#what-leaves-your-store). The addon does not send customers' names, email addresses, phone numbers or street addresses, and no payment card data ever passes through Trusteed. It does send the cart at order confirmation, for ordinary customers too.
 
-**Which agents are supported?** Any agent connected through an MCP-compatible client that calls the native AI tools this addon exposes, including Claude Desktop. Two caveats before you plan around it: only `verify-agent-signature` is enabled and operational today (see [Native AI tool status](#native-ai-tool-status)), and Odoo's own AI App only surfaces these tools reliably on Odoo 19.0. On 18.x they may not appear in its discovery UI.
+**Which agents are supported?** Agents that buy through Trusteed's MCP checkout, for example Claude or ChatGPT. The addon's own AI tools can be called by any client that supports them, including Claude Desktop, but only `verify-agent-signature` is usable today, and only from code on Odoo 18 (see [Native AI tool status](#native-ai-tool-status)), and Odoo's own AI App only surfaces these tools reliably on Odoo 19.0.
 
-**Does it slow down my store?** No. Enforcement runs synchronously only at the relevant transaction step, with fail-closed defaults instead of a blanket allow fallback.
+**Does it slow down my store?** Rules are checked synchronously when an order is confirmed. The addon waits at most 5 seconds for the check, and rules are cached for 5 minutes. When you post an invoice, it also waits a few seconds at most for the receipt lookup.
 
-**Can I install this on Odoo Online (SaaS)?** No. Odoo Online does not allow custom third-party modules. Use Odoo.sh or an on-premise deployment.
+**What if Trusteed cannot be reached?** A person's order is never blocked because of it. Only your own rules that apply to everyone, such as an order amount cap, are applied locally from the last signed copy of your rules. What happens to an agent's order depends on the fallback mode: see [Checkout enforcement](#checkout-enforcement).
+
+**Can I install this on Odoo Online (SaaS)?** No. Odoo Online does not allow custom third-party modules, and the installer refuses to run there. Use Odoo.sh or an on-premise deployment.
 
 ## The agent readiness dashboard
 
-**Can agents find me?** is a page inside your admin panel that answers one
+**Can AI agents buy here?** is a page inside your admin panel that answers one
 question: when an AI shopping agent visits your store, does it get what you
 think it gets?
 

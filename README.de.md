@@ -2,15 +2,25 @@
 
 # Trusteed Agentic Commerce für Odoo
 
-KI-Agenten sind eine neue Art von Online-Käufern. Mit Trusteed, dem Netzwerk, das Unternehmen und Agenten verbindet, können sie zu Ihren Bedingungen in Ihrem Shop einkaufen.
+KI-Agenten können jetzt für Menschen einkaufen. Mit diesem Addon legen Sie fest, was ein Agent in Ihrem Odoo-Shop tun darf, und es hält fest, was er getan hat, sofern ein Beleg ausgestellt wird.
 
-- Legen Sie Ihre Geschäftsregeln fest: wer kaufen darf, bis zu welchem Betrag, welche Kategorien Sie Agenten nicht anbieten, Preisgrenzen, Lagerbestände, die Sie vor betrügerischen Agenten schützen, und mehr.
-- Erhalten Sie signierte Belege. Jeder Kauf, den ein Agent per MCP über Trusteed tätigt, erzeugt einen kryptografisch signierten, überprüfbaren Beleg, in dem jede spätere Änderung seines Inhalts erkannt wird. Er hält fest, was der Agent getan hat; für sich allein ist er keine qualifizierte elektronische Signatur und kein qualifizierter Zeitstempel, sodass er kein fertiger Streitfallnachweis für eine Bank oder ein Gericht ist.
-- Sehen Sie, was Agenten tun: wie viel sie ausgeben, was sie kaufen und wie oft.
-- Sperren Sie Agenten, die gefährlich wirken oder Probleme verursachen.
-- Nehmen Sie Käufe in digitalen Währungen über das X402-Protokoll an.
-- Lassen Sie Agenten und Händler direkt miteinander handeln, Peer-to-Peer.
-- Prüfen Sie Ihre Agent Readiness: eine Live-Ansicht, ob KI-Agenten heute in Ihrem Shop einkaufen können. Sie hat drei unabhängige Ansichten (was andere sagen, was Sie versprechen im Vergleich zu dem, was Sie tun, was wir beobachtet haben), und sie fasst diese nie zu einer einzigen Bewertung zusammen.
+Trusteed hält nie Ihr Geld und sieht nie Kartennummern: Das Addon wickelt keine Zahlungen mit echtem Geld ab, und Ihre eigenen Odoo-Zahlungsarten bleiben unverändert. Das Addon ist kostenlos.
+
+## Was Sie bekommen
+
+- **Ihre Regeln, geprüft bei der Bestellbestätigung.** Setzen Sie Grenzen wie einen maximalen Bestellbetrag, gesperrte Länder, gesperrte Kategorien und Geschäftszeiten, und entscheiden Sie, welche Agenten kaufen dürfen. Bei der Bestätigung einer Bestellung bittet das Addon Trusteed, Ihre Regeln zu prüfen; eine blockierte Bestellung wird abgelehnt.
+- **Signierte Belege, wo einer ausgestellt wird.** Trusteed signiert den Trust Receipt, und jede spätere Änderung wird erkannt. Ob ein Beleg ausgestellt wird, hängt davon ab, wie der Kauf zustande kam. Die ausgestellten Belege stehen unter **My Sales → AI Sales**. Wenn Sie eine Kundenrechnung oder Gutschrift buchen, fragt das Addon bei Trusteed den Beleg zu dieser Bestellung an und hängt ihn, falls vorhanden, an die Rechnung an. Ein Beleg ist ein überprüfbarer Nachweis dessen, was geschah und was Ihre Regeln entschieden haben. Er ist keine qualifizierte elektronische Signatur und kein qualifizierter Zeitstempel und daher allein kein fertiger Nachweis für eine Bank oder ein Gericht.
+- **Ein Überblick über die Agentenaktivität.** Sehen Sie, welche Agenten kamen, was sie kauften und wie oft, und sperren oder erlauben Sie einen bestimmten Agenten. Manche Zahlen erscheinen nur, wenn Trusteed die Daten hat; lässt sich eine Zahl nicht messen, steht im Panel „nicht gemessen“.
+- **Eine Prüfung dessen, was Agenten tatsächlich sehen.** **Agent Readiness** vergleicht, was Ihr Shop ankündigt, mit dem, was er tatsächlich antwortet, und sagt, was nicht geprüft werden konnte und warum. Sie hat drei unabhängige Ansichten (was andere sagen, was Sie versprechen gegenüber dem, was Sie tun, was wir beobachtet haben) und führt sie nie zu einer einzigen Bewertung zusammen.
+
+### Wo jeder Teil steht
+
+| Status | Was |
+|--------|-----|
+| Verfügbar | **Agent Readiness** |
+| Mit Begleitung | Regeln bei der Bestellbestätigung (die neueste Version ist noch nicht in einem echten Odoo geprüft), signierte Belege (Liste und Anhang an Rechnungen), Liefer- und Gutschriftsereignisse, optionale Synchronisierung des PayPal-Kontos, Signaturprüfung von Agentenanfragen (`verify-agent-signature`; in Odoo 18 nur aus Code erreichbar) |
+| In Erprobung (ohne echtes Geld) | Zahlungen, die ein Agent selbst über Trusteed abwickelt (x402) |
+| Geplant | ACP- und AP2-Zahlungen aus diesem Addon starten (`dispatch-payment-acp`, `dispatch-payment-ap2`); das Tool `sign-trust-receipt` |
 
 ## Screenshots
 
@@ -26,52 +36,51 @@ KI-Agenten sind eine neue Art von Online-Käufern. Mit Trusteed, dem Netzwerk, d
 |--------------------------------------|------------------|
 | ![Assistent](screenshots/07-quick-setup-wizard.png) | ![Agent Readiness](screenshots/08-agent-readiness.png) |
 
-Jeder Kauf, den ein Agent per MCP über Trusteed tätigt, erzeugt einen signierten Vertrauensbeleg (Trust Receipt), einen Datensatz, in dem jede spätere Änderung erkannt wird (JWS Ed25519, ohne qualifizierten Zeitstempel). Er steht unter **My Sales → AI Sales**. Signierschlüssel und ein vollständiges Audit-Protokoll finden Sie im selben Menü **My Sales**, und der Bildschirm **Trust Center** zeigt den Gesamt-Vertrauenswert Ihres Shops. Andere Kaufwege (ACP REST, WebMCP, Browser-Zahlung) werden separat gemessen. Die gemessene Abdeckung wird unter /status und /api/v1/health (`trust_receipt_coverage`) veröffentlicht.
+Wenn ein Kauf über den MCP-Checkout von Trusteed läuft und der Beleg ausgestellt wird, ist er ein signierter Nachweis, in dem jede spätere Änderung erkannt wird (JWS Ed25519, ohne qualifizierten Zeitstempel). Er steht unter **My Sales → AI Sales**. Signierschlüssel und ein Audit-Protokoll finden Sie im selben Menü **My Sales**, und der Bildschirm **Trust Center** zeigt den Gesamt-Vertrauenswert Ihres Shops. Ein Beleg zeigt nicht, wer der Agent oder der Käufer ist. Käufe über andere Wege werden getrennt gemessen.
 
 ## Funktionen
 
-Trusteed vereint ein Trust Center, ein Verzeichnis signierter Belege und 5 native agentische Tools in einem einzigen Odoo-Addon.
+Trusteed vereint ein Trust Center, ein Hauptbuch signierter Belege und 5 native agentische Tools in einem einzigen Odoo-Addon.
 
 - Trust Center: Vertrauenswert des Shops, signierte Trust Receipts, Signierschlüssel, Audit-Protokoll.
 - My Sales: Bestellungen, Verkäufe an KI-Agenten, Signierschlüssel und Audit-Protokoll, alles in einem Menü.
-- 5 native KI-Tools, bereitgestellt über `ir.actions.server` (`usage='ai_tool'`): `sign-trust-receipt`, `verify-agent-signature`, `dispatch-payment-acp`, `dispatch-payment-x402`, `dispatch-payment-ap2`. Heute sind nicht alle fünf einsatzbereit, siehe [Status der nativen KI-Tools](#status-der-nativen-ki-tools).
-- Vertrauens-Badge an der Bestellung: ein berechnetes Vertrauenswert-Badge in der nativen Kanban-Ansicht von `sale.order`.
-- Automatischer JWS-Beleganhang: Signierte Trust Receipts werden `account.move`-Datensätzen beim Buchen automatisch angehängt.
-- Unterstützung für mehrere Unternehmen: Das Addon richtet sich still neu ein und zeigt einen Toast, wenn das aktive Unternehmen wechselt.
-- Schnelleinrichtungs-Assistent: ein Onboarding in 4 Schritten, das Ihre Odoo-Instanz mit Trusteed verbindet.
-- Fail-Closed-Standardeinstellungen: SSRF-geschützte ausgehende Aufrufe, nur HTTPS, und eine Durchsetzung, die bei Fehlkonfiguration nie stillschweigend erlaubt.
+- Agent Readiness: eigener Menüeintrag, beschrieben unter [Das Dashboard zur Agenten-Bereitschaft](#das-dashboard-zur-agenten-bereitschaft).
+- 5 native KI-Tools, bereitgestellt über `ir.actions.server` (`usage='ai_tool'`): `sign-trust-receipt`, `verify-agent-signature`, `dispatch-payment-acp`, `dispatch-payment-x402`, `dispatch-payment-ap2`. Heute sind nur einige nutzbar, siehe [Status der nativen KI-Tools](#status-der-nativen-ki-tools).
+- Vertrauensabzeichen an Bestellungen: reserviert; in dieser Version wird es nicht angezeigt (es wird noch nicht berechnet).
+- Automatisches Anhängen des Belegs: Beim Buchen einer Kundenrechnung oder Gutschrift fragt das Addon bei Trusteed den signierten Beleg zu dieser Bestellung an und hängt ihn, falls vorhanden, an die Rechnung an.
+- Multi-Company-Unterstützung: stille Neuverbindung und ein Hinweis (Toast), wenn die aktive Firma wechselt.
+- Assistent für die Schnelleinrichtung: ein Onboarding-Ablauf in 4 Schritten, der Ihre Odoo-Instanz mit Trusteed verbindet.
+- Fail-Closed-Standardeinstellungen: SSRF-geschützte ausgehende Aufrufe und nur HTTPS.
 
 ### Status der nativen KI-Tools
 
-Alle fünf Tools werden bei der Installation registriert, aber nur eines ist standardmäßig aktiviert und von einem bereitgestellten Endpunkt gedeckt. Die Schalter finden Sie unter **Einstellungen → Trusteed**.
+Alle fünf Tools werden bei der Installation registriert. Die Schalter finden Sie unter **Einstellungen → Trusteed**; die drei Zahlungs-Tools bleiben aus, bis Sie sie einschalten.
 
 | Tool | Standard | Status heute |
 |------|----------|--------------|
-| `verify-agent-signature` | aktiviert | **Einsatzbereit**: Signaturprüfung nach RFC 9421 |
-| `dispatch-payment-acp` | **deaktiviert** | Funktioniert, ist aber Opt-in: agenteninitiierte Zahlung, Sie aktivieren sie selbst |
-| `dispatch-payment-x402` | **deaktiviert** | Funktioniert, ist aber Opt-in: agenteninitiierte Zahlung, Sie aktivieren sie selbst |
-| `sign-trust-receipt` | aktiviert | **Noch kein Backend bereitgestellt**: meldet sich immer als nicht verfügbar, egal, was der Schalter sagt. Belege stellt weiterhin der Checkout-Ablauf aus, und Sie können sie unter **My Sales → AI Sales** lesen |
-| `dispatch-payment-ap2` | **deaktiviert** | **Noch kein Backend bereitgestellt**: meldet sich immer als nicht verfügbar, egal, was der Schalter sagt |
+| `verify-agent-signature` | aktiviert | **Mit Begleitung**: Das Backend von Trusteed prüft die RFC-9421-Signatur; in Odoo 18 ist das Tool nur aus Code erreichbar |
+| `dispatch-payment-x402` | **deaktiviert** | **In Erprobung (ohne echtes Geld)**; Opt-in, Sie aktivieren es selbst |
+| `dispatch-payment-acp` | **deaktiviert** | **Geplant**: Das Addon kann heute keine ACP-Zahlung starten. Der Aufruf des Tools endet immer in einer Fehlermeldung, die das erklärt, auch wenn der Schalter an ist. Die ACP-Zahlungen selbst sind in Erprobung (ohne echtes Geld) |
+| `dispatch-payment-ap2` | **deaktiviert** | **Geplant**: Noch kein Backend bereitgestellt, das Tool meldet sich daher immer als nicht verfügbar, egal, was der Schalter sagt |
+| `sign-trust-receipt` | aktiviert | **Geplant**: Noch kein Backend bereitgestellt, das Tool meldet sich daher immer als nicht verfügbar, egal, was der Schalter sagt. Belege stellt weiterhin der Checkout-Ablauf aus, und Sie können sie unter **My Sales → AI Sales** lesen |
 
-Wenn Sie einen Schalter einschalten, wird ein Tool ohne bereitgestelltes Backend dadurch nie aufrufbar. Der Schalter merkt sich nur Ihre Einstellung für den Zeitpunkt, an dem dieses Backend erscheint.
+Wenn Sie einen Schalter einschalten, wird ein Tool ohne bereitgestelltes Backend dadurch nie nutzbar. Der Schalter merkt sich nur Ihre Einstellung für den Zeitpunkt, an dem dieses Backend erscheint.
 
-**Tool-Erkennung.** `usage='ai_tool'` wird von Odoos AI App in **Odoo 19.0** vollständig unterstützt. In der Serie Odoo 18.x, auf die dieses Addon zielt, existiert das Feld, aber die Erkennungsoberfläche der AI App zeigt diese Aktionen womöglich nicht an. Programmatisch bleiben sie aufrufbar (`env.ref(...).run()`).
+**Tool-Erkennung.** `usage='ai_tool'` wird von Odoos AI App in **Odoo 19.0** vollständig unterstützt. In der Serie Odoo 18.x, auf die dieses Addon zielt, existiert das Feld, aber die Erkennungsoberfläche der AI App zeigt diese Aktionen womöglich nicht an. Programmatisch bleiben sie aufrufbar (`env.ref(...).run()`). Aufrufen können sie nur Mitglieder der Gruppe Trusteed Administrator.
 
 ## Kompatibilität
 
 | Komponente | Unterstützt |
 |------------|-------------|
-| Odoo | 18.0 (Community oder Enterprise) |
-| Python | 3.10+ |
+| Odoo | 18.0 |
 | Bereitstellung | Odoo.sh oder On-Premise-Installation; **nicht** verfügbar bei Odoo Online (SaaS), das benutzerdefinierte Drittanbieter-Module blockiert |
 
 ## Voraussetzungen
 
 - Odoo 18.0, auf Odoo.sh oder einer On-Premise-Installation
-- Python 3.10+
 - Ein Trusteed-Konto ([kostenlos registrieren auf trusteed.xyz](https://trusteed.xyz))
 - Odoo-Apps (werden automatisch als Abhängigkeiten installiert): `base`, `web`, `mail`, `sale`, `account`, `stock`, `sale_stock`
-- Python-Paket `cryptography`: Es steht im Manifest unter `external_dependencies`, und Odoo verweigert die Installation des Addons ohne dieses Paket. Es dient der Ed25519-Signaturprüfung des Regel-Snapshots, der Prüfung der Agentenidentität nach RFC 9421 und der JCS-Kanonisierung nach RFC 8785. Installieren Sie es mit `pip install cryptography` auf dem Odoo-Server (bei Odoo.sh: in Ihre `requirements.txt` aufnehmen).
+- Python-Paket `cryptography`: Es steht im Manifest unter `external_dependencies`, und Odoo verweigert die Installation des Addons ohne dieses Paket. Es dient der Ed25519-Signaturprüfung des Regel-Snapshots, der Prüfung der Agenten-Tokens und der JCS-Kanonisierung nach RFC 8785. Installieren Sie es mit `pip install cryptography` auf dem Odoo-Server (bei Odoo.sh: in Ihre `requirements.txt` aufnehmen).
 
 ## Installation
 
@@ -99,7 +108,7 @@ bash bin/build-zip.sh   # erzeugt dist/trusteed-agentic-commerce-odoo-<version>.
 
 ### Docker / lokale Entwicklung
 
-Die Compose-Datei für Staging, die das Team nutzt (`e2e/docker/odoo-staging.yml`), liegt im privaten Entwicklungs-Monorepo von Trusteed und gehört nicht zu diesem Repository. Um das Addon in Docker auszuprobieren, starten Sie einen beliebigen Standard-Container für Odoo 18 (siehe das [offizielle Odoo-Image](https://hub.docker.com/_/odoo)) und mounten Sie den entpackten Ordner `trusteed` in einen Pfad, der im `addons_path` dieses Containers steht.
+Um das Addon in Docker auszuprobieren, starten Sie einen beliebigen Standard-Container für Odoo 18 (siehe das [offizielle Odoo-Image](https://hub.docker.com/_/odoo)) und mounten Sie den entpackten Ordner `trusteed` in einen Pfad, der im `addons_path` dieses Containers steht.
 
 Dann in Odoo: **Einstellungen → Apps → Trusteed → Installieren**.
 
@@ -124,16 +133,17 @@ Zugangsdaten können Sie auch direkt unter **Einstellungen → Trusteed** eingeb
 
 ## Admin-Menüs
 
-Nach der Installation erscheint im Odoo-Back-Office ein Menü **Trusteed** auf oberster Ebene:
+Nach der Installation erscheint im Odoo-Back-Office für Mitglieder der Gruppe Trusteed Administrator ein Menü **Trusteed** auf oberster Ebene:
 
 | Menü | Beschreibung |
 |------|--------------|
 | Quick Setup | Onboarding-Assistent in 4 Schritten |
 | Trust Center | Überblick über den Vertrauenswert des Shops |
 | My Sales | Meine Bestellungen, AI Sales, Schlüssel und Audit an einem Ort |
-| Einstellungen | Merchant ID, Bootstrap Secret, API-Basis-URL und Schalter je Tool |
+| Agent Readiness | Seite „Können KI-Agenten hier kaufen?“, siehe unten |
+| Einstellungen | Merchant ID, Bootstrap Secret, API-Basis-URL, Adresse der Rückgabeseite, Synchronisierung des PayPal-Kontos und Schalter je Tool |
 
-Das Admin-Panel ist ein Bundle, das mit den Konnektoren für WooCommerce und PrestaShop geteilt wird. Deshalb enthält es auch Bereiche, die der Odoo-Host nicht bereitstellt: `inicio`, `mis-reglas`, `seguridad`, `agentes`, `payment-methods` und `merchant-center`. Die Odoo-Client-Aktionen laden nur `trust-center` und `mis-ventas`, und innerhalb dieser beiden Seiten verweist nichts auf die übrigen. In Odoo sind diese Bereiche nicht erreichbar, und die Tabelle oben ist die vollständige Liste dessen, was Sie aus dem Back-Office öffnen können.
+Das Admin-Panel ist ein Bundle, das mit den Konnektoren für WooCommerce und PrestaShop geteilt wird. Die Tabelle oben ist die vollständige Liste dessen, was Sie im Odoo-Back-Office öffnen können.
 
 ## Regeldurchsetzung beim Checkout
 
@@ -142,22 +152,41 @@ Das Admin-Panel ist ein Bundle, das mit den Konnektoren für WooCommerce und Pre
 - Sie fängt die Bestätigung des Verkaufsauftrags über alle drei Eintrittspfade ab (das `action_confirm` aus Oberfläche und RPC, das Anlegen eines Auftrags direkt mit `state='sale'` und das Schreiben von `state='sale'` auf einen bestehenden Auftrag), sodass ein Headless-Client per XML-RPC oder JSON-RPC die Prüfung nicht umgehen kann.
 - Bei jeder Bestätigung holt sie Ihren Regel-Snapshot von Trusteed, prüft dessen Ed25519-JWS-Signatur und hält ihn 5 Minuten im Prozess-Cache.
 - Liegt ein Agenten-Token vor, wird es offline geprüft. Eine BLOCK-Entscheidung verweigert die Bestätigung mit einem Fehler `trusteed:R0xx`, der die auslösende Regel nennt.
-- Ist der Snapshot nicht verfügbar, der Notausschalter aktiv oder passiert etwas Unerwartetes, entscheidet der konfigurierte Fallback-Modus: `strict` blockiert, `balanced` und `permissive` lassen den Auftrag durch. Die Bestätigung stürzt nie ab.
+- Ist Trusteed oder sind Ihre Regeln nicht erreichbar, geht die Bestellung einer Person durch; nur Ihre eigenen Regeln, die für alle gelten (zum Beispiel eine Obergrenze für den Bestellbetrag), lokal angewendet anhand der letzten signierten Kopie, können sie noch stoppen. Die Bestellung eines Agenten folgt dem Fallback-Modus: `strict` blockiert sie; `balanced` und `permissive` lassen sie durch. Selbst dann wird eine Agentenbestellung mit Token zurückgehalten, wenn die signierten Regeln nicht geladen werden können oder die Signaturprüfung nicht bestehen. Der Kill-Switch stoppt nur Agentenbestellungen. Ein Fehler in unserem eigenen Code lässt nie eine Agentenbestellung durch.
 - Eine geplante Aktion, „Trusteed CEL: Refresh Rule Snapshot“ (`data/cron.xml`), wärmt diesen Snapshot-Cache alle 5 Minuten vor, damit der erste Auftrag jedes Intervalls nicht die Latenz des Kaltabrufs zahlt. Sie finden und deaktivieren sie unter **Einstellungen → Technisch → Automatisierung → Geplante Aktionen**.
+
+## Was Ihren Shop verlässt
+
+Alle Anfragen nutzen HTTPS und gehen an die API von Trusteed (`api.trusteed.xyz`, sofern Sie keine andere trusteed.xyz-Adresse festlegen). Kurz gefasst:
+
+- **Bei der Bestätigung einer Bestellung, auch bei normalen Kunden ohne jeden KI-Agenten** (die Prüfung setzt Regeln voraus, die Trusteed auswertet): Bestellsumme, Währung, Anzahl der Positionen, Rechnungs- und Lieferland, Kennung der Zahlungsart, Gutscheincodes, Produkt-ID, Menge und Stückpreis jeder Position sowie aus der Bestellung abgeleitete Signale (Produktkategorien, niedrigster Lagerbestand, Abonnement, Betrag gespeicherten Werts, ob der Kunde ein Unternehmen ist, Preisabweichung gegenüber dem Listenpreis und ein Ja/Nein, wenn die Lieferstraße wie ein Postfach aussieht). Nicht der Name, die E-Mail, die Telefonnummer oder die Anschrift des Kunden.
+- **Regel-Download**: Das Addon lädt Ihre signierten Regeln von Trusteed. Eine geplante Aktion aktualisiert sie alle 5 Minuten. In dieser Anfrage reisen nur Ihre Händler- und Installationskennungen mit.
+- **Wenn ein Trusteed-Administrator eines der KI-Tools des Addons ausführt**: die Argumente dieses Tools.
+- **Wenn die Bestellung ein Agenten-Token trägt**: die Agentenkennung, der Einmalcode des Tokens und sein Ablauf, um ein wiederverwendetes Token zu erkennen.
+- **Bei der Validierung einer Lieferung** (eine ausgehende Bewegung, die mit einem Verkaufsauftrag verknüpft ist), für jede Bestellung und nicht nur für Agentenbestellungen: Bestell-ID und -nummer, ID und Name der Bewegung, Firmen-ID, Bestell- und Lieferdatum, die Stunden dazwischen, Summe und Währung sowie die Agentenkennung, falls vorhanden.
+- **Beim Buchen einer Kundengutschrift**: Bestellreferenz, ID und Nummer der Gutschrift, ID der stornierten Rechnung, Betrag, Währung, Firmen-ID, ob der Käufer oder jemand anderes storniert hat, und die Agentenkennung, falls vorhanden. Gutschriften zu unbezahlten oder mehr als 90 Tage alten Rechnungen werden nicht gesendet.
+- **Beim Buchen einer Kundenrechnung oder Gutschrift**: eine Anfrage nach dem Beleg dieser Bestellung. Sie enthält die Bestellreferenz (das Ursprungsdokument der Rechnung oder ihre Nummer) und ein kurzlebiges signiertes Token mit Ihrer Merchant-ID, dem Datenbanknamen und der Firmen-ID. Der Systemparameter `trusteed.jws_agent_orders_only` mit dem Wert `1` beschränkt sie auf Rechnungen von Agentenbestellungen.
+- **Bei der Installation des Addons oder wenn sich seine Version ändert**: seine Version und welche Warenkorb-Signale es liefern kann.
+- **Wenn Sie die Rückgabeseite festlegen**: die Adresse dieser Seite und das Datum, an dem Sie sie festgelegt haben. Leer wird nichts gesendet.
+- **Wenn Sie Sync PayPal account einschalten** (standardmäßig aus): die PayPal-REST-Client-ID und das Secret des PayPal-Providers von Odoo, von Ihrem Server an Trusteed gesendet beim Einschalten und erneut, wenn sie sich ändern.
+- **Wenn Sie das Panel öffnen**: Ihr Bootstrap Secret wird gegen ein kurzlebiges Token getauscht, um die Panel-Daten zu lesen.
+- **Wenn Sie das Addon deinstallieren**: Trusteed wird benachrichtigt, Ihren Shop zu deaktivieren. Ist Trusteed nicht erreichbar, läuft die Deinstallation weiter.
 
 ## FAQ
 
-**Welche Daten werden übermittelt?** Nur das, was Durchsetzungsregeln und Trust Receipts brauchen: Bestellsummen, Land und Agenten-Identität. Kartenzahlungsdaten laufen nie über Trusteed. Die gesamte Kommunikation läuft über HTTPS.
+**Welche Daten werden übermittelt?** Siehe [Was Ihren Shop verlässt](#was-ihren-shop-verlässt). Das Addon sendet keine Namen, E-Mail-Adressen, Telefonnummern oder Anschriften von Kunden, und Kartenzahlungsdaten laufen nie über Trusteed. Es sendet bei der Bestellbestätigung den Warenkorb, auch bei normalen Kunden.
 
-**Welche Agenten werden unterstützt?** Jeder Agent, der über einen MCP-kompatiblen Client verbunden ist und die nativen KI-Tools dieses Addons aufruft, darunter Claude Desktop. Zwei Einschränkungen, bevor Sie damit planen: Heute ist nur `verify-agent-signature` aktiviert und einsatzbereit (siehe [Status der nativen KI-Tools](#status-der-nativen-ki-tools)), und Odoos eigene AI App zeigt diese Tools nur unter Odoo 19.0 zuverlässig an. Unter 18.x erscheinen sie womöglich nicht in deren Erkennungsoberfläche.
+**Welche Agenten werden unterstützt?** Agenten, die über den MCP-Checkout von Trusteed kaufen, zum Beispiel Claude oder ChatGPT. Die KI-Tools des Addons kann jeder Client aufrufen, der sie unterstützt, darunter Claude Desktop, aber heute ist nur `verify-agent-signature` nutzbar, und in Odoo 18 nur aus Code (siehe [Status der nativen KI-Tools](#status-der-nativen-ki-tools)), und Odoos AI App zeigt diese Tools nur in Odoo 19.0 zuverlässig an.
 
-**Verlangsamt es meinen Shop?** Nein. Die Durchsetzung läuft nur im jeweiligen Transaktionsschritt synchron, mit Fail-Closed-Standardeinstellungen statt einer pauschalen Erlauben-Rückfallebene.
+**Verlangsamt es meinen Shop?** Die Regeln werden bei der Bestellbestätigung synchron geprüft. Das Addon wartet höchstens 5 Sekunden auf die Prüfung, und die Regeln werden 5 Minuten zwischengespeichert. Beim Buchen einer Rechnung wartet es zudem höchstens einige Sekunden auf die Belegabfrage.
 
-**Kann ich es auf Odoo Online (SaaS) installieren?** Nein. Odoo Online erlaubt keine benutzerdefinierten Drittanbieter-Module. Nutzen Sie Odoo.sh oder eine On-Premise-Installation.
+**Was, wenn Trusteed nicht erreichbar ist?** Die Bestellung einer Person wird deshalb nie blockiert. Nur Ihre eigenen Regeln, die für alle gelten, etwa eine Obergrenze für den Bestellbetrag, werden lokal anhand der letzten signierten Kopie Ihrer Regeln angewendet. Was mit der Bestellung eines Agenten geschieht, hängt vom Fallback-Modus ab: siehe [Regeldurchsetzung beim Checkout](#regeldurchsetzung-beim-checkout).
+
+**Kann ich es auf Odoo Online (SaaS) installieren?** Nein. Odoo Online erlaubt keine benutzerdefinierten Drittanbieter-Module, und das Installationsprogramm verweigert dort die Ausführung. Nutzen Sie Odoo.sh oder eine On-Premise-Installation.
 
 ## Das Dashboard zur Agenten-Bereitschaft
 
-**Finden mich Agenten?** ist eine Seite in Ihrem Verwaltungsbereich, die eine
+**Können KI-Agenten hier kaufen?** ist eine Seite in Ihrem Verwaltungsbereich, die eine
 einzige Frage beantwortet: Wenn ein KI-Einkaufsagent Ihren Shop besucht, bekommt
 er dann das, was Sie glauben, dass er bekommt?
 
@@ -214,6 +243,14 @@ Datum, damit ein Urteil von gestern auch wie eines von gestern aussieht. Ein
 zwischengespeichertes „alles in Ordnung“, das als aktuell dargestellt wird,
 wäre genau die Selbsttäuschung, die diese Seite aufdecken soll.
 
+## Sicherheitsdanksagungen
+
+Wir danken **MD Rabbi Hossain** ([LinkedIn](https://www.linkedin.com/in/csrrabbi/) · [X](https://x.com/csrrabbi)) für einen Responsible-Disclosure-Bericht zu unserem Identity Provider `auth.trusteed.xyz`.
+
+Die zentrale Aussage des Berichts trifft zu: Unser Endpunkt für die dynamische OAuth-Client-Registrierung (`/oidc/register`, RFC 7591) akzeptiert Anfragen ohne Credential. Das ist beabsichtigt — unsere MCP-Konnektoren, einschließlich des Konnektors von Claude, registrieren sich über diesen Endpunkt selbst, bevor sie überhaupt autorisieren können, und ein dort verlangtes Credential würde sie funktionsunfähig machen. Der dadurch ermöglichte Zugriff ist Consent Phishing, eine Eigenschaft jedes offenen Flows zur dynamischen Registrierung und kein unauthentifizierter Zugriff, und er reicht nicht bis zum Checkout: Unser Zahlungspfad erfordert einen verifizierten Agent-Identity-Claim, den ein auf diese Weise erhaltenes Token nicht enthält.
+
+Bei der Untersuchung des Berichts kam etwas zum Vorschein, das er nicht beanstandet hatte: Ein OAuth-Scope (`mcp:admin`) wurde in unseren Discovery-Dokumenten veröffentlicht und auf dem Zustimmungsbildschirm angeboten, aber kein Code setzte ihn durch — ein Token mit diesem Scope besaß exakt dieselben Berechtigungen wie `mcp:read`. Dieser Scope wurde plattformweit eingestellt. Die Korrektur befindet sich in unserer privaten API und unserem Dashboard, nicht in diesem Modul, aber wir halten die Danksagung hier fest, wie mit dem Meldenden vereinbart.
+
 ## Änderungsprotokoll
 
 ### 18.0.1.2.11
@@ -225,6 +262,48 @@ wäre genau die Selbsttäuschung, die diese Seite aufdecken soll.
 - Geändert: Lässt sich eine Zahl nicht messen, zeigt das Panel „nicht gemessen“ statt 0.
 - Geändert: verständlichere Texte zu Agenten-Aktionen in den Belegen und in den Bildschirmen für Vertrauensstufen und Agenten.
 - Keine Änderungen an Datenbank oder Einstellungen: Nach dem Update ist nichts auszuführen.
+
+### 18.0.1.2.8 — Spanisches Panel ohne englische Reste
+
+- Fixed: Das spanische Panel zeigt keinen von der Übersetzung übrig gebliebenen englischen Text mehr an: Der Titel der Receipt-Detailansicht lautete „Detalle de Receipt" und lautet jetzt „Detalle del recibo"; die Spalte der Bestell-ID und der Bildschirm der Operator-Agenten sind übersetzt.
+
+### 18.0.1.2.7 — Formulierungen im spanischen Panel
+
+- Added: Das Agent-Readiness-Panel benennt das neue Probe-Ergebnis „merchant decision" („Your choice" / „Decisión tuya"), statt es als nicht erkannten Zustand anzuzeigen.
+- Fixed: Die Beschriftungen „Client types" im spanischen Panel lauteten „Tipos de Client" (ein Überbleibsel aus gemischten Sprachen); sie lauten jetzt „Tipos de cliente".
+- Fixed: Die Beschreibung des Client-Typs „ChatGPT / OpenAI" im spanischen Panel las sich, als fehle ein Wort; sie lautet jetzt „los GPT creados con ChatGPT y Codex".
+
+### 18.0.1.2.6 — PayPal rechnet in Ihrem eigenen PayPal-Konto ab
+
+- Added: Optionale Synchronisierung (Settings → Trusteed → „Sync PayPal account", standardmäßig deaktiviert), die die PayPal-REST-Client-ID und das Secret des PayPal-Providers von Odoo (`payment_paypal`, Odoo 18) einmalig nach dem Commit der Transaktion an Trusteed sendet, und erneut, sobald sich diese oder der Provider-Status ändern. Der Provider-Status `test` wird als Sandbox gesendet, `enabled` als Produktion; `disabled` oder geleerte Credentials trennen PayPal in Trusteed. Das Secret wird weder protokolliert noch kopiert: Es wird nur ein sha256-Fingerprint gespeichert. Einzelner Versuch, Timeout von 2 s + 4 s, ausschließlich an Trusteed-API-Hosts. Nicht auf einem echten Odoo verifiziert (`cr.postcommit` und die Feldnamen von `payment_paypal` wurden nicht gegen den Odoo-18-Quellcode geprüft).
+
+### 18.0.1.2.5 — Menschen werden niemals durch unsere Ausfälle oder durch den kill-switch blockiert
+
+- Fixed: Der Ausstellungszeitpunkt des Agent-Tokens wurde nicht geprüft. Ein Token, dessen `iat` in der Zukunft lag (jenseits von 30 s Uhrentoleranz) oder älter als 120 s war, wurde akzeptiert, solange sein Fenster `exp - iat` innerhalb von 330 s lag; ein Token mit vorverlegtem `iat` lebte also weit über seine tatsächliche Lebensdauer hinaus. Beides macht das Token jetzt ungültig, genau wie beim WooCommerce-Verifier. Nicht auf einem echten Odoo verifiziert.
+- Fixed: Der kill-switch für Agenten stoppte jede Bestellung, auch die von Menschen aufgegebenen. Er stoppt jetzt nur noch Agent-Bestellungen (Bestellungen, die ein Agent-Token tragen, gültig oder nicht).
+- Changed: Der fallback mode (`strict` / `balanced` / `permissive`) gilt jetzt nur noch für Agent-Bestellungen. Die Bestellung eines Menschen wird in keinem Modus blockiert, weil unser Regeldienst oder der Regel-snapshot nicht verfügbar ist; bei einem Ausfall können nur Ihre eigenen Regeln, die für alle gelten (zum Beispiel die Obergrenze des Bestellbetrags), sie noch blockieren. Zuvor blockierte `strict` bei einem Ausfall jede Bestellung, und eine Regel, die nur für Agenten gedacht war (etwa das Preset „estricto"), blockierte auch Menschen.
+- Changed: Schlägt unser eigener Code bei der Prüfung einer Bestellung fehl, geht die Bestellung eines Menschen in jedem Modus durch und die Bestellung eines Agenten wird zurückgehalten. Zuvor ließ ein Fehler bei der Verifizierung eines Agent-Tokens den Agenten in `balanced` und `permissive` durch, und in `strict` wurde er als Regel R001 gemeldet.
+- Changed: Ein vom Addon nicht erkannter Wert für den fallback mode hält Agent-Bestellungen bei einem Ausfall jetzt zurück, statt sie durchzulassen.
+- Fixed: Regeln, die im Panel mit ihrem vollständigen Code gespeichert wurden (wie `R030.simple-controls`), sowie jede Regel ab R031 erreichen jetzt den Regeldienst; zuvor wurden sie in einem über das Panel konfigurierten Shop nie ausgewertet.
+- An den Regeldienst gesendete Agent-Bestellungen sind jetzt als Agent-Traffic gekennzeichnet; von Menschen aufgegebene Bestellungen werden exakt wie zuvor gesendet.
+- Fixed (security): Ein Regel-snapshot, der die Signaturprüfung nicht bestand, wurde wie ein nicht verfügbarer behandelt, und mit dem Standardmodus `balanced` ging eine Agent-Bestellung ohne jede Prüfung ihres Tokens durch. Ein solcher snapshot hält Agent-Bestellungen jetzt in jedem Modus zurück; dasselbe gilt für einen snapshot, der nicht geladen werden kann, wenn die Bestellung ein Agent-Token trägt. Bevor eine Signatur für ungültig erklärt wird, lädt das Addon die Schlüsselliste noch einmal herunter, falls der Schlüssel rotiert wurde. Bestellungen von Menschen werden deswegen nie zurückgehalten.
+- Fixed: Kein Agent-Token konnte verifiziert werden. Trusteed sendet die Liste der Agent-Schlüssel als Liste, und das Addon las nur ein älteres Format, sodass jede Agent-Bestellung mit Token mit R001 abgelehnt wurde. Beide Formate werden jetzt akzeptiert.
+- Fixed: Der Aufruf des Regeldienstes und die Prüfung der Einmalverwendung von Agent-Tokens wurden mit einer Installations-ID und einem Secret signiert, die aus dem Regel-snapshot gelesen wurden, der sie nie enthält; daher wurde keiner der beiden Aufrufe jemals ausgeführt: Jede Bestellung mit vom Dienst ausgewerteten Regeln wurde behandelt, als wäre der Dienst ausgefallen. Beide Aufrufe verwenden jetzt die Installations-ID und das Secret aus Ihren Einstellungen (dieselben, die den snapshot herunterladen). Dadurch gelten die vom Dienst ausgewerteten Regeln erstmals für Bestellungen.
+- Fixed: Die Bestätigung einer Agent-Bestellung prüfte sie doppelt (die Bestätigung selbst speichert den neuen Status), und die zweite Prüfung sah das eigene Token der Bestellung als wiederverwendet. Jede Bestätigung wird jetzt einmal geprüft.
+- Changed: Die Agent-Identität wird nur dann in der Bestellung gespeichert, wenn ihr Token verifiziert und erstmals als verwendet erfasst wurde; ein wiederverwendetes Token oder eines, das nicht erfasst werden konnte, lässt die Bestellung durch, wo Ihr Modus es erlaubt, speichert aber die Identität nicht. Das Feld kann von außerhalb des Addons (zum Beispiel über XML-RPC) nicht mehr gesetzt werden.
+- Changed: Ist Trusteed CEL für das Unternehmen deaktiviert oder das Addon nicht konfiguriert, wird nichts geprüft und keine Bestellung zurückgehalten (das war bereits das tatsächliche Verhalten; es wird jetzt ausdrücklich festgehalten).
+- Fixed: Große Regelsätze werden jetzt gelesen. Überschreiten die signierten Regeln des Shops etwa 50 KB (zum Beispiel bei vielen registrierten Agenten), sendet Trusteed sie komprimiert, und das Addon hielt sie für Regeln, deren Signatur nicht verifiziert werden kann: Mit der obigen Änderung wäre jede Agent-Bestellung zurückgehalten worden. Sie werden jetzt erst nach erfolgreicher Signaturprüfung dekomprimiert und nie über 2 MB hinaus; Regeln, die weiterhin nicht gelesen werden können oder eine unbekannte Kompression angeben, werden als nicht verfügbar behandelt, nicht als manipuliert.
+- Fixed (security): Ein RPC-Aufrufer konnte eigene Werte in die an den Regeldienst gesendeten Signale einschleusen, indem er sie beim Bestätigen einer Bestellung im `context` der Anfrage übergab (zum Beispiel einen Stored-Value-Betrag von null oder ein Flag „nicht widerrufen"), und so Regeln umgehen, die diese Werte lesen. Die Signale stammen jetzt ausschließlich aus der eigenen Berechnung des Addons; nichts im `context` des Aufrufers ändert, was geprüft wird.
+- Fixed (security): Die Agent-Identität konnte weiterhin von außerhalb des Addons gesetzt werden, indem eine Bestellung mit einem Eintrag `default_x_trusteed_agent_did` im `context` angelegt wurde. Dieser Eintrag wird jetzt verworfen. Ebenso werden ein `default_state` von `sale` oder ein `default_x_trusteed_agent_token` im `context` jetzt berücksichtigt, wenn entschieden wird, ob eine direkt in `sale` angelegte Bestellung geprüft wird (zuvor wurden sie angewendet, nachdem die Prüfung die Werte bereits betrachtet hatte).
+- Changed: Eine Bestellung mit einem Agent-Token kann nicht mehr direkt im Status `sale` angelegt werden; das Anlegen wird mit `CEL-HEADLESS-CONFIRM-REQUIRED` abgelehnt, bevor das Token geprüft oder verbraucht wird. Legen Sie das Angebot an und bestätigen Sie es mit `action_confirm` unter Übergabe des Tokens: Nur dort existieren die echte Bestell-ID und der echte Betrag, an die das Token gebunden werden kann, und der Regeldienst, das Offline-Sicherheitsventil und die Betragsobergrenze werden ausgewertet. Zuvor ließ dieser Pfad ein legitimes Token ohne diese Prüfungen durch, und mit einem Token, das nicht an den Bestellbetrag gebunden war. Von Menschen in `sale` angelegte Bestellungen werden aus diesem Grund nicht zurückgehalten; ein späterer Eintrag unten beschreibt die Prüfung, die sie jetzt erhalten.
+- Fixed (security): Ein wiederverwendetes Agent-Token (ein Replay) wird nicht mehr mit der Identität des Agenten an den Regeldienst gesendet. In `balanced` und `permissive` geht die Bestellung als anonyme Agent-Bestellung durch: ohne Agent-DID und ohne Trust Score, sodass weder der Allowlist-Eintrag noch die Historie des Agenten sie durchlassen können; das Replay-Flag wird weiterhin gesendet. In `strict` wird ein wiederverwendetes Token weiterhin abgelehnt (R002). Ist die Replay-Prüfung selbst nicht verfügbar, wird die Identität weiterhin gesendet (die Signatur des Tokens wurde verifiziert), aber nie in der Bestellung gespeichert.
+- Fixed: Wenn die Schlüsselliste (JWKS) die Signatur eines Regel-snapshots nicht bestätigen kann, lud das Addon ihn bei jedem Checkout ein zweites Mal herunter. Es merkt sich den fehlgeschlagenen Wiederholungsversuch jetzt 60 Sekunden lang pro Schlüssel-ID, sodass ein dauerhafter Fehler oder ein Man-in-the-Middle nicht jeden Checkout erneut unsere Server aufrufen lassen kann; innerhalb dieses Fensters wird der snapshot mit der bereits bekannten Schlüsselliste klassifiziert (manipuliert, oder nicht verfügbar, wenn es keine gibt). Eine Schlüsselrotation, die sich beim erneuten Versuch auflöst, ist nicht betroffen.
+- Fixed (security): Ein Regel-snapshot jenseits seines signierten `validUntil` wird jetzt als nicht verfügbar behandelt, wie auf den anderen Plattformen (ein alter, gültig signierter snapshot könnte sonst wiedereingespielt werden). Ein snapshot ohne `validUntil` oder mit einem nicht lesbaren Wert wird jetzt genauso behandelt: Trusteed signiert es immer, sein Fehlen ist also ein fehlerhaftes Dokument (nicht verfügbar, nicht manipuliert); das gilt auch für die eigene zwischengespeicherte Kopie des Addons. Der Download des snapshots erfolgt jetzt als Stream und ist auf 4 MiB begrenzt (über der Grenze wird er verworfen: Es wird die letzte bekannte gute Kopie verwendet, sofern sie noch gültig ist, andernfalls ist der snapshot nicht verfügbar), und ein JWS-Header mit einem Feld `crit` wird abgelehnt, wie es RFC 7515 von einem Empfänger verlangt, der die Erweiterung nicht versteht.
+- Fixed (security): Das Anlegen einer Bestellung für einen Menschen (ohne Agent-Token) direkt in `sale` wurde überhaupt nicht geprüft, nicht einmal von den Regeln, die für alle gelten (zum Beispiel die Obergrenze des Bestellbetrags R030), die das `action_confirm` derselben Person bereits durchsetzt. Sie erhält jetzt dasselbe Offline-Sicherheitsventil: Nach dem Anlegen der Bestellung werden die Regeln des signierten snapshots des Shops, die für Menschen gelten, gegen sie ausgewertet (mit dem Unternehmen der Bestellung selbst); blockiert eine davon, wird das Anlegen abgelehnt und zurückgerollt. Es ruft nie den Regeldienst auf und blockiert nie wegen eines Ausfalls: Bei fehlendem, manipuliertem, abgelaufenem oder nicht erreichbarem snapshot, nicht bestimmbarem Unternehmen oder einem Fehler unsererseits geht die Bestellung des Menschen durch. Agent-Bestellungen bleiben unverändert. Hier nicht gegen ein echtes Odoo verifiziert: dass Gesamtsumme und Status der Bestellung am angelegten Datensatz verfügbar sind und dass ein Raise nach dem Anlegen die Transaktion zurückrollt.
+- Fixed (security): Ein JWS-Header mit einem Feld `crit` (auch eine leere Liste) macht ein Agent-Token jetzt ungültig, wie es RFC 7515 von einem Empfänger verlangt, der die Erweiterung nicht versteht; zuvor lehnte nur der Verifier für Regel-snapshots ihn ab.
+- Fixed: Datenbankfehler bei der Prüfung einer Bestellung (`psycopg2`-Fehler wie ein Serialisierungsfehler oder Deadlock sowie das `ConcurrencyError` von Odoo) werden nicht mehr in eine Entscheidung umgewandelt (Mensch geht durch / Agent zurückgehalten). Sie werden unverändert erneut ausgelöst, damit Odoo die Transaktion wiederholen kann. Jeder andere unerwartete Fehler behält das obige Verhalten.
+- Fixed (security): Welche Einstellungen welches Unternehmens eine Bestellung steuern, hängt nicht mehr vom Aufrufer ab. Über RPC wählte ein Benutzer mit mehreren Unternehmen mittels `allowed_company_ids` im `context`, dessen fallback mode, Credentials und Regel-snapshot für eine Bestellung galten, die zu einem anderen Unternehmen gehört (eine Bestellung eines `strict`-Unternehmens B konnte mit den `balanced`-Einstellungen von Unternehmen A geprüft werden). Das Bestätigen oder Speichern einer Bestellung verwendet jetzt das eigene Unternehmen der Bestellung (`order.company_id`); das direkte Anlegen einer Bestellung verwendet das `company_id` in den gesendeten Werten, und der `context` (`allowed_company_ids`, `default_company_id`, `force_company`) ändert es nicht mehr. Lässt sich das Unternehmen nicht sicher bestimmen (ein Anlegen ohne `company_id` in den Werten), wird eine Agent-Bestellung mit `R000-COMPANY-UNRESOLVED` zurückgehalten, was einen Ausfall bezeichnet und keine Regel; die Bestellung eines Menschen wird nicht blockiert. Odoo selbst lehnt weiterhin ein `company_id` außerhalb der Unternehmen des Benutzers ab. Datenbanken mit einem einzigen Unternehmen verhalten sich wie zuvor. Hier nicht gegen ein echtes Odoo verifiziert (kein Odoo verfügbar): die eigene Behandlung von `allowed_company_ids` durch das ORM, das Standardunternehmen einer neuen Bestellung und `with_company`.
+- Fixed: Ein Agent-Token in der kanonischen Form wurde abgelehnt. Das Addon verlangte zusätzlich zum `nonce`, den das Token-Schema definiert und den der eigene Token-Generator von Trusteed ausstellt, einen Claim `jti`, sodass ein gültiges Token ohne `jti` nie verifiziert werden konnte. Der Bezeichner für die Einmalverwendung ist jetzt der `nonce` (16 bis 64 Zeichen aus `A-Z a-z 0-9 _ -`, aus dem signierten Token gelesen); `jti` wird nur als Legacy-Alias akzeptiert, wenn das Token keinen `nonce` hat, mit denselben Grenzen. Ein Token mit fehlerhaftem `nonce` wird nicht durch sein `jti` gerettet, und wenn beide vorhanden und verschieden sind, wird der `nonce` als verwendet erfasst.
 
 ### 18.0.1.2.4: Sicherheitshärtung
 
