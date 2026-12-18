@@ -254,6 +254,13 @@ Investigating the report surfaced something it did not flag: an OAuth scope (`mc
 
 ## Changelog
 
+### 18.0.1.2.12
+
+- Changed: the panel's texts about receipts now say that a signed receipt is issued when a purchase goes through the Trusteed checkout with protection on, instead of promising one for every sale.
+- Changed: the x402 and ACP payment lanes are labelled as in testing (no real money).
+- Changed: a few rule descriptions no longer use technical jargon.
+- No database or settings changes: there is nothing to run after updating.
+
 ### 18.0.1.2.11
 
 - Added: new "Agencies with access" tab in the panel Settings: you see which agencies can view your store's data, when each one last accessed it and its access log. You can confirm a pending access or withdraw it whenever you want.

@@ -252,6 +252,13 @@ Al investigar el informe salió a la luz algo que este no señalaba: un scope de
 
 ## Historial de cambios
 
+### 18.0.1.2.12
+
+- Cambiado: los textos del panel sobre los recibos ahora dicen que se emite un recibo firmado cuando una compra pasa por el checkout de Trusteed con la protección activada, en lugar de prometer uno por cada venta.
+- Cambiado: las vías de pago x402 y ACP se muestran como «en pruebas» (sin dinero real).
+- Cambiado: algunas descripciones de reglas ya no usan jerga técnica.
+- Sin cambios en la base de datos ni en los ajustes: no hay nada que ejecutar tras actualizar.
+
 ### 18.0.1.2.11
 
 - Añadido: nueva pestaña «Agencias con acceso» en Ajustes del panel: ves qué agencias pueden consultar los datos de tu tienda, cuándo accedió cada una por última vez y su registro de accesos. Puedes confirmar un acceso pendiente o retirarlo cuando quieras.

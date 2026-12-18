@@ -253,6 +253,13 @@ L'examen du rapport a fait apparaître un point qu'il n'avait pas signalé : un 
 
 ## Journal des modifications
 
+### 18.0.1.2.12
+
+- Modifié : les textes du panneau sur les reçus indiquent désormais qu'un reçu signé est émis lorsqu'un achat passe par le checkout Trusteed avec la protection activée, au lieu d'en promettre un pour chaque vente.
+- Modifié : les voies de paiement x402 et ACP sont indiquées comme « en test » (sans argent réel).
+- Modifié : quelques descriptions de règles n'emploient plus de jargon technique.
+- Aucun changement de base de données ni de réglages : il n'y a rien à exécuter après la mise à jour.
+
 ### 18.0.1.2.11
 
 - Ajouté : onglet « Agences avec accès » dans les Réglages du panneau : vous voyez quelles agences peuvent consulter les données de votre boutique, quand chacune y a accédé pour la dernière fois et son journal d'accès. Vous pouvez confirmer un accès en attente ou le retirer à tout moment.

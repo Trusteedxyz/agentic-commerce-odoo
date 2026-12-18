@@ -255,6 +255,13 @@ Bei der Untersuchung des Berichts kam etwas zum Vorschein, das er nicht beanstan
 
 ## Änderungsprotokoll
 
+### 18.0.1.2.12
+
+- Geändert: Die Texte des Panels zu Belegen sagen jetzt, dass ein signierter Beleg ausgestellt wird, wenn ein Kauf mit aktiviertem Schutz über den Trusteed-Checkout läuft, statt einen für jeden Verkauf zu versprechen.
+- Geändert: Die Zahlungswege x402 und ACP sind als „im Test“ (kein echtes Geld) gekennzeichnet.
+- Geändert: Einige Regelbeschreibungen verwenden keinen technischen Jargon mehr.
+- Keine Änderungen an Datenbank oder Einstellungen: Nach dem Update ist nichts auszuführen.
+
 ### 18.0.1.2.11
 
 - Hinzugefügt: neuer Tab „Agenturen mit Zugriff“ in den Einstellungen des Panels: Sie sehen, welche Agenturen die Daten Ihres Shops einsehen können, wann jede zuletzt zugegriffen hat und deren Zugriffsprotokoll. Einen ausstehenden Zugriff können Sie bestätigen oder jederzeit entziehen.
