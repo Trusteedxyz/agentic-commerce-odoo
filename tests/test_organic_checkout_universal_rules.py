@@ -1,4 +1,4 @@
-"""pytest tests — App Store remediation (2026-07-11).
+"""pytest tests — App Store remediation.
 
 R030 (and every other merchant-wide "appliesTo:ALL" policy rule:
 R014/R018/R019/R020/R025/R027) must apply to a normal human (non-agentic)
@@ -52,6 +52,7 @@ _ensure_pkg(_UTILS_PKG)
 
 _ssrf_mod = _load_module("utils/ssrf.py", f"{_UTILS_PKG}.ssrf", _UTILS_PKG)
 _load_module("utils/agent_reason.py", f"{_UTILS_PKG}.agent_reason", _UTILS_PKG)
+_load_module("utils/person_message.py", f"{_UTILS_PKG}.person_message", _UTILS_PKG)
 sys.modules[_UTILS_PKG].ssrf = _ssrf_mod  # type: ignore
 sys.modules.setdefault(f"{_ROOT_PKG}.utils.ssrf", _ssrf_mod)
 
@@ -76,13 +77,20 @@ _load_module(
     _MODELS_PKG,
 )
 
+_load_module("models/payment_gate.py", f"{_MODELS_PKG}.payment_gate", _MODELS_PKG)
+_load_module("models/order_payload.py", f"{_MODELS_PKG}.order_payload", _MODELS_PKG)
+_load_module("models/order_data.py", f"{_MODELS_PKG}.order_data", _MODELS_PKG)
+
 _enforcement_mod = _load_module(
     "models/sale_order_enforcement.py",
     f"{_MODELS_PKG}.sale_order_enforcement",
     _MODELS_PKG,
 )
 
-SaleOrderEnforcement = _enforcement_mod.SaleOrderEnforcement
+_load_module("models/cobro_state.py", f"{_MODELS_PKG}.cobro_state", _MODELS_PKG)
+_cobro_mod = _load_module("models/sale_order_cobro.py", f"{_MODELS_PKG}.sale_order_cobro", _MODELS_PKG)
+# En Odoo ambas clases extienden ``sale.order``; aquí se juntan como el registro de modelos las junta.
+SaleOrderEnforcement = type("SaleOrderEnforcement", (_enforcement_mod.SaleOrderEnforcement, _cobro_mod.SaleOrderCobro), {})
 
 _SNAPSHOT_WITH_R030 = {
     # Task 21 (plan 04): el snapshot firmado no trae credenciales (salen de
@@ -118,6 +126,9 @@ class _FakeEnv(dict):
         super().__init__()
         self._snapshot = snapshot
         self.context = _FakeEnvContext()
+
+    def _(self, text, *args):  # el ``env._`` de Odoo, sin traducción
+        return text % args if args else text
 
     def __getitem__(self, key):
         return self
@@ -214,11 +225,11 @@ class TestOrganicCheckoutReachesLayer2:
         from odoo.exceptions import ValidationError
 
         with patch("requests.post", return_value=mock_resp):
-            with pytest.raises(ValidationError, match="merchant_policy"):
+            with pytest.raises(ValidationError, match="store.s conditions"):
                 order._trusteed_cel_enforce()
 
     def test_layer2_network_failure_falls_back_to_offline_safety_valve_block(self):
-        """App Store remediation follow-up (2026-07-11/12): when Layer-2 is
+        """App Store remediation follow-up: when Layer-2 is
         unreachable (network error), the offline safety-valve evaluator must
         still catch an R030 cap breach instead of silently applying the
         blunt balanced fallback (which would ALLOW)."""
@@ -227,7 +238,7 @@ class TestOrganicCheckoutReachesLayer2:
         with patch("requests.post", side_effect=ConnectionError("boom")):
             from odoo.exceptions import ValidationError
 
-            with pytest.raises(ValidationError, match="merchant_policy"):
+            with pytest.raises(ValidationError, match="store.s conditions"):
                 order._trusteed_cel_enforce()
 
     def test_layer2_network_failure_with_balanced_mode_and_no_breach_allows(self):
@@ -285,7 +296,7 @@ def _allow_response():
 
 
 class TestLayer2DerivedFromSnapshot:
-    """Auditoría 2026-09-27 (C1): el snapshot trae códigos canónicos; la lista
+    """C1: el snapshot trae códigos canónicos; la lista
     de reglas que van a capa 2 se deriva de él, no de un conjunto corto
     escrito a mano que se cortaba en R030."""
 

@@ -44,4 +44,17 @@
             </xpath>
         </field>
     </record>
+
+    <!-- Cobro: consulta de solo lectura para el comercio: pedidos pagados que siguen sin confirmar. -->
+    <record id="view_sales_order_filter_paid_unconfirmed" model="ir.ui.view">
+        <field name="name">sale.order.search.paid.unconfirmed</field>
+        <field name="model">sale.order</field>
+        <field name="inherit_id" ref="sale.view_sales_order_filter"/>
+        <field name="arch" type="xml">
+            <filter name="my_sale_orders_filter" position="after">
+                <filter string="Paid, not confirmed" name="trusteed_paid_unconfirmed"
+                        domain="[('state', 'in', ('draft', 'sent')), ('transaction_ids.state', 'in', ('done', 'authorized'))]"/>
+            </filter>
+        </field>
+    </record>
 </odoo>

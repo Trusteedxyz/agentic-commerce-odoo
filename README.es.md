@@ -252,6 +252,21 @@ Al investigar el informe salió a la luz algo que este no señalaba: un scope de
 
 ## Historial de cambios
 
+### 18.0.1.2.13
+
+- Corregido: con pago en línea, un pedido que una regla rechazaba podía quedar cobrado y sin confirmar. Ahora las reglas se comprueban antes de cobrar.
+
+- Corregido: si un pedido ya pagado incumple una regla, se confirma y se crea una tarea para revisarlo; solo espera tu decisión si lo pagó un agente con credencial verificada.
+- Corregido: el mensaje que lee el comprador cuando se rechaza un pedido es una frase sencilla en su idioma, sin códigos internos; el personal de la tienda ve además qué regla se aplicó.
+- Corregido: las reglas de productos, categorías, existencias, unidades, cupones, tarjetas regalo, apartados postales y empresas sin orden de compra se aplican al pedido completo.
+- Corregido: el modo estricto ya no rechaza a agentes que cumplen tus reglas.
+- Cambiado: en los métodos de pago del panel, el botón «Desconectar» pasa a «Borrar credenciales guardadas» y pide confirmación antes («Sí, borrarlas» / «Cancelar»).
+- Cambiado: la vista de impacto de Mis reglas avisa de que las reglas en observación solo cuentan si ninguna regla anterior ha bloqueado la compra.
+- Cambiado: la lista de herramientas etiqueta `await_checkout_approval` como «Esperar la aprobación del comprador».
+- Mejorado: las reglas de tu tienda se aplican en más pedidos. Revisa cuáles tienes activas antes de actualizar.
+- Revisa estas reglas antes de actualizar, si las tienes activas: política de devoluciones (rechaza servicios comprados por un agente), existencias mínimas (rechaza a agentes productos agotados, aunque los sigas vendiendo), empresa sin orden de compra (se aplica a toda empresa que compre mediante un agente) y unidades máximas (también en presupuestos que confirma tu equipo).
+- Actualiza con `-u trusteed`. Hasta entonces se puede seguir comprando, y el registro y una tarea te dan el comando exacto; la comprobación previa al cobro empieza al actualizar. Los pedidos pagados hace más de una hora y sin confirmar no se confirman solos: la actualización crea una tarea por cada uno para que decidas.
+
 ### 18.0.1.2.12
 
 - Cambiado: los textos del panel sobre los recibos ahora dicen que se emite un recibo firmado cuando una compra pasa por el checkout de Trusteed con la protección activada, en lugar de prometer uno por cada venta.

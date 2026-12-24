@@ -1,4 +1,4 @@
-"""pytest tests — App Store remediation follow-up (2026-07-11/12).
+"""pytest tests — App Store remediation follow-up.
 
 Cross-language conformance test. Loads the SAME fixture consumed by
 packages/shared/src/enforcement/__tests__/offline-safety-valve-conformance.test.ts

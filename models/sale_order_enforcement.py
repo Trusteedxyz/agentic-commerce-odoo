@@ -30,6 +30,7 @@ Enforcement logic:
 Thread-safety: Odoo 18 workers run under gevent; dict mutations are safe.
 """
 
+import contextvars
 import hashlib
 import json
 import logging
@@ -43,8 +44,10 @@ from odoo.exceptions import ValidationError
 from ..utils.agent_reason import REASON_CHECKS_UNAVAILABLE, block_message
 
 _logger = logging.getLogger(__name__)
+# Interno (no el contexto de Odoo, que controla el cliente RPC): evaluando un pedido con el pago ya hecho.
+_PAID_AFTER_CHARGE = contextvars.ContextVar("trusteed_paid_after_charge", default=False)
 
-# Auditoría 2026-09-27 (C1) — qué reglas del snapshot necesitan capa 2.
+# C1 — qué reglas del snapshot necesitan capa 2.
 #
 # El snapshot trae el `ruleCode` tal como está en BD, y el panel escribe el
 # código canónico (`R030.simple-controls`). Antes se comparaba con un conjunto
@@ -174,19 +177,100 @@ class SaleOrderEnforcement(models.Model):
     # Private helpers
     # ------------------------------------------------------------------
 
-    def _trusteed_cel_enforce(self) -> None:
+    def _trusteed_cel_enforce(self, prepay: bool = False) -> bool:
         """Guarded entry (plan 04, Task 13): our own exception never blocks a
-        human and never opens an agent — see ``_on_internal_error``."""
-        token: Optional[str] = (
-            self.x_trusteed_agent_token or self.env.context.get("trusteed_agent_token")
-        )
+        human and never opens an agent — see ``_on_internal_error``.
+
+        Cobro: (1) si la evaluación previa al pago sigue valiendo (el pedido, las
+        reglas y la credencial no cambiaron) no se repite; (2) si una regla rechaza
+        pero el pago ya está hecho, una persona o un agente SIN credencial se
+        confirma y se avisa; (3) un pedido retenido que confirma un EMPLEADO a mano
+        es decisión del comercio y no se vuelve a evaluar. ``prepay``: es la
+        evaluación previa al cobro; ahí un rechazo siempre rechaza (no hay nada
+        que «confirmar pese a todo» y un pago parcial anterior no cuenta).
+        """
+        from . import payment_gate as gate
+
+        context_token = self.env.context.get("trusteed_agent_token")
+        token = self.x_trusteed_agent_token or context_token
+        # Las REGLAS son las de quien hizo el pedido (el agente, si lleva su credencial); quien paga o confirma solo decide
+        # si una credencial que no se puede verificar estorba, si espera al comercio y qué texto lee.
+        person_pays = prepay and bool(self.env.user.sudo().share) and not context_token
+        paid = waits = False
+        if not prepay:
+            paid = gate.payment_taken(self._trusteed_transactions())
+            if self._trusteed_merchant_decides():
+                _logger.info("CEL order %s: held order confirmed by hand by an employee — merchant decision", self.id)
+                return True
+            waits = paid and self._trusteed_agent_paid() and not self._trusteed_acts_as_employee()
+            if self._trusteed_evaluation_reusable(bool(token)):
+                _logger.info("CEL order %s: reusing the evaluation made before the payment", self.id)
+                return True
+        lenient = person_pays or (paid and not waits)
+        marker = _PAID_AFTER_CHARGE.set(paid or person_pays)  # la marca de verificación vale sin caducidad
+        reusable = True
         try:
-            self._trusteed_cel_enforce_unguarded(token)
-        except ValidationError:
-            raise
+            try:
+                self._trusteed_cel_enforce_unguarded(token)
+            except ValidationError as exc:
+                if not (lenient and token) or isinstance(exc, RuleBlock):
+                    raise
+                # Credencial que no se puede verificar (caducada, inválida, servicio caído): como una persona, y sin huella.
+                reusable = False
+                self._trusteed_cel_enforce_unguarded(None)
+        except ValidationError as exc:
+            rule = exc.trusteed_rule if isinstance(exc, RuleBlock) else None
+            if rule and paid and not waits:
+                self._trusteed_flag_paid_block(rule)
+                return True
+            error = self._trusteed_audience_error(exc, None if lenient else token, paid)
+            if isinstance(error, RuleBlock):
+                raise ValidationError(*error.args) from None
+            raise error
         except Exception as exc:
             _reraise_if_db_error(exc)
-            _on_internal_error(bool(token), f"order {self.id}", exc)
+            _on_internal_error(bool(token) and not lenient, f"order {self.id}", exc)
+        finally:
+            _PAID_AFTER_CHARGE.reset(marker)
+        return reusable
+
+    def _trusteed_acts_as_employee(self) -> bool:
+        """Empleado o API que confirma (no el sistema ni el cobro en curso) y que no aporta una credencial de agente."""
+        from . import payment_gate as gate
+
+        env = self.env
+        return (not env.su and gate.is_employee(env)
+                and not env.context.get("trusteed_agent_token"))
+
+    def _trusteed_agent_paid(self) -> bool:
+        """¿Alguno de los pagos cobrados de este pedido lo creó un agente? (marca de ``trusteed.tx.agent``)"""
+        from . import cobro_state, payment_gate as gate
+
+        paid = self._trusteed_transactions().filtered(lambda t: t.state in gate.PAID_STATES and t.operation != "validation")
+        return bool(cobro_state.agent_payment_ids(self.env, paid))
+
+    def _trusteed_token_verified(self, token) -> bool:
+        """¿Esta credencial se VERIFICÓ y consumió (firma y caducidad válidas y nonce ACCEPTED) para este pedido e importe? Sin caducidad."""
+        from . import cobro_state, payment_gate as gate
+
+        if not token:
+            return False
+        stored = cobro_state.order_marks(self).get("token_spent")
+        return gate.spent_lookup(stored, self.id, self.amount_total, token, None) is not None
+
+    def _trusteed_audience_error(self, exc: ValidationError, token, paid: bool) -> ValidationError:
+        """Texto para quien lo lee: el agente conserva el suyo; la persona, una frase propia; el empleado del panel, además la regla."""
+        from ..utils.person_message import person_message, without_false_charge_claim
+        from .payment_gate import is_employee
+
+        message = str(exc.args[0]) if exc.args else ""
+        rule = exc.trusteed_rule if isinstance(exc, RuleBlock) else None
+        if rule and not token:
+            message = person_message(self.env, rule, exc.trusteed_category, message, employee=is_employee(self.env))
+        message = without_false_charge_claim(message, paid)
+        if message == (exc.args[0] if exc.args else None):
+            return exc
+        return _rule_block(message, rule, exc.trusteed_category) if rule else ValidationError(message)
 
     def _trusteed_cel_enforce_unguarded(self, token: Optional[str]) -> None:
         """Core enforcement gate for existing record instances.
@@ -225,7 +309,7 @@ class SaleOrderEnforcement(models.Model):
 
         # Kill-switch check — HIGH-5 fix: always block regardless of fallbackMode.
         # FR-070a: kill-switch is an emergency stop for ALL agentic traffic
-        # — y sólo ese (auditoría 2026-09-27): a human order is never stopped
+        # — y sólo ese: a human order is never stopped
         # by it; it must not degrade to fail-open in balanced/permissive mode.
         if is_agentic and snapshot.get("killSwitch") is True:
             _logger.warning(
@@ -233,8 +317,8 @@ class SaleOrderEnforcement(models.Model):
                 eval_id,
                 snapshot.get("merchantId", ""),
             )
-            raise ValidationError(
-                f"trusteed:kill_switch — Merchant agent kill-switch active. evaluationId={eval_id}"
+            raise _rule_block(
+                f"trusteed:kill_switch — Merchant agent kill-switch active. evaluationId={eval_id}", "kill_switch"
             )
 
         agent_id_verified: Optional[str] = None
@@ -254,51 +338,67 @@ class SaleOrderEnforcement(models.Model):
             )
             intent_hash = hashlib.sha256(canonical.encode("utf-8")).hexdigest()
 
-            # Build agent DID resolver from snapshot (allowedAgents section)
-            agent_did_resolver: dict[str, dict] = _build_did_resolver(snapshot)
+            # Cobro: la credencial es de un solo uso, pero un mismo pedido se evalúa más de una vez (antes
+            # de cobrar y al confirmar, o con otro método de pago). Si ESTA credencial ya se verificó y
+            # consumió para ESTE pedido e importe, no se repite: sería un «replay» de sí misma.
+            from . import cobro_state as _cobro_state
+            from . import payment_gate as _gate
 
-            # Verify token
-            result: Optional[dict] = None
-            try:
-                from .enforcement_token_verifier import verify_agent_token
-
-                result = verify_agent_token(
-                    token,
-                    intent_hash,
-                    merchant_id,
-                    agent_did_resolver,
-                )
-            except Exception as exc:
-                _reraise_if_db_error(exc)
-                # Una avería NUESTRA con un agente: no es un permiso en ningún
-                # modo ni se publica como la regla R001 (guarda de la Task 13).
-                _on_internal_error(True, f"order {self.id} verify_agent_token", exc)
-
-            if result is None:
-                raise ValidationError(
-                    f"trusteed:R001 — Agent identity not verified. evaluationId={eval_id}"
-                )
-
-            agent_id_verified = result.get("agentId", "unknown")
-            trust_score_verified = result.get("trustScore")
-
-            # ── Spec-048 P2.8 — single-use replay protection (backend nonce-consume) ─
-            # verify_agent_token guarantees nonce (or its jti alias) + exp are present. Consume it
-            # now so any reuse of the same token returns REPLAY. Failure_mode tri-
-            # state (Gap 5/6 parity with WC/PS):
-            #   ACCEPTED      → continue
-            #   REPLAY        → strict raises; balanced/permissive logs + flags attr
-            #   INDETERMINATE → strict raises; balanced/permissive logs + flags attr
-            nonce_attrs = _consume_nonce_with_failure_mode(
-                self.env,
-                snapshot,
-                result,
-                fallback_mode,
-                eval_id,
-                self._trusteed_cel_credentials(),
+            spent = _gate.spent_lookup(
+                _cobro_state.order_marks(self).get("token_spent"), self.id, self.amount_total, token,
+                None if _PAID_AFTER_CHARGE.get() else _gate.now(),
             )
+            if spent is not None:
+                agent_id_verified, trust_score_verified = spent
+                _logger.info("CEL[%s] token already verified and consumed for order %s — not repeated", eval_id, self.id)
+            else:
+                # Build agent DID resolver from snapshot (allowedAgents section)
+                agent_did_resolver: dict[str, dict] = _build_did_resolver(snapshot)
+
+                # Verify token
+                result: Optional[dict] = None
+                try:
+                    from .enforcement_token_verifier import verify_agent_token
+
+                    result = verify_agent_token(
+                        token,
+                        intent_hash,
+                        merchant_id,
+                        agent_did_resolver,
+                    )
+                except Exception as exc:
+                    _reraise_if_db_error(exc)
+                    # Una avería NUESTRA con un agente: no es un permiso en ningún
+                    # modo ni se publica como la regla R001.
+                    _on_internal_error(True, f"order {self.id} verify_agent_token", exc)
+
+                if result is None:
+                    raise ValidationError(
+                        f"trusteed:R001 — Agent identity not verified. evaluationId={eval_id}"
+                    )
+
+                agent_id_verified = result.get("agentId", "unknown")
+                trust_score_verified = result.get("trustScore")
+
+                # ── Spec-048 P2.8 — single-use replay protection (backend nonce-consume) ─
+                # verify_agent_token guarantees nonce (or its jti alias) + exp are present. Consume it
+                # now so any reuse of the same token returns REPLAY. Failure_mode tri-
+                # state (Gap 5/6 parity with WC/PS):
+                #   ACCEPTED      → continue
+                #   REPLAY        → strict raises; balanced/permissive logs + flags attr
+                #   INDETERMINATE → strict raises; balanced/permissive logs + flags attr
+                nonce_attrs = _consume_nonce_with_failure_mode(
+                    self.env,
+                    snapshot,
+                    result,
+                    fallback_mode,
+                    eval_id,
+                    self._trusteed_cel_credentials(),
+                )
+                if nonce_attrs == {} and agent_id_verified:
+                    self._trusteed_remember_spent(token, agent_id_verified, trust_score_verified)
         else:
-            # App Store remediation (2026-07-11): previously `_apply_fallback()`
+            # App Store remediation: previously `_apply_fallback()`
             # + `return` here meant merchant-wide policy rules (R014/R018/R019/
             # R020/R025/R027/R030 y las que deriva `_server_evaluated_rule_codes`)
             # NEVER reached evaluation for a normal (non-agentic) sale order — only
@@ -335,13 +435,10 @@ class SaleOrderEnforcement(models.Model):
                 nonce_attrs=nonce_attrs,
             )
             if layer2 is None:
-                _logger.warning(
-                    "CEL[%s] layer-2 unavailable order %s — fallbackMode=%s",
-                    eval_id,
-                    self.id,
-                    fallback_mode,
+                self._trusteed_log_degraded(
+                    eval_id, "layer-2 unavailable order %s — fallbackMode=%s", self.id, fallback_mode
                 )
-                # App Store remediation follow-up (2026-07-11/12) — before
+                # App Store remediation follow-up — before
                 # falling back to the blunt fallbackMode policy (block
                 # everything in strict / allow everything otherwise), try
                 # the offline safety-valve evaluator against the snapshot
@@ -374,7 +471,7 @@ class SaleOrderEnforcement(models.Model):
                         offline_block["reason"],
                     )
                     # Frase genérica: ni regla ni umbral de la válvula salen del servidor.
-                    raise ValidationError(block_message(None, eval_id))
+                    raise _rule_block(block_message(None, eval_id), offline_block["ruleCode"])
                 # D1: el fallbackMode sólo gobierna a los agentes.
                 if decide_on_degraded_enforcement(
                     "evaluator_unavailable", is_agentic, bool(token), fallback_mode, False
@@ -389,10 +486,12 @@ class SaleOrderEnforcement(models.Model):
                     "CEL[%s] layer-2 BLOCK ruleCode=%s reason=%s",
                     eval_id_l2, layer2.get("ruleCode"), layer2.get("reason"),
                 )
-                raise ValidationError(block_message(
+                raise _rule_block(block_message(
                     layer2.get("agent_reason"), eval_id_l2,
                     self.currency_id.name if self.currency_id else None,
-                ))
+                ), str(layer2.get("ruleCode") or "merchant_policy"),
+                    (layer2.get("agent_reason") or {}).get("reason_category")
+                    if isinstance(layer2.get("agent_reason"), dict) else None)
 
         _logger.info(
             "CEL[%s] ALLOW order %s — agentId=%s trustScore=%s",
@@ -442,7 +541,12 @@ class SaleOrderEnforcement(models.Model):
             "tampered": "invalid_signature",
             "layer_disabled": "layer_disabled",
         }.get(status, "missing_snapshot")
-        _logger.warning("CEL[%s] snapshot not usable (%s) → %s", eval_id, status, kind)
+        # Protección apagada (layer_disabled) o tienda sin conectar: informativo. Conectada y sin copia utilizable
+        # (servidor caído, copia caducada, firma no comprobable o manipulada): avería, WARNING.
+        if status == "layer_disabled":
+            _logger.info("CEL[%s] snapshot not usable (%s) → %s", eval_id, status, kind)
+        else:
+            self._trusteed_log_degraded(eval_id, "snapshot not usable (%s) → %s", status, kind)
         return None, kind, local_mode
 
     def _trusteed_cel_credentials(self) -> dict:
@@ -458,6 +562,20 @@ class SaleOrderEnforcement(models.Model):
         if company_id is None:
             raise ValueError("order without a determinable company")
         return self.env["trusteed.enforcement.snapshot"].sudo().get_credentials(company_id)
+
+    def _trusteed_is_connected(self) -> bool:
+        """¿La tienda está conectada a Trusteed (identificador de instalación Y secreto)? Sin ellos la protección está apagada."""
+        try:
+            creds = self._trusteed_cel_credentials()
+        except Exception as exc:
+            _reraise_if_db_error(exc)
+            return False
+        return bool(creds.get("installationId") and creds.get("hmacSecret"))
+
+    def _trusteed_log_degraded(self, eval_id: str, what: str, *args) -> None:
+        """Un fallo de Trusteed con la tienda CONECTADA es una avería y se ve (WARNING); sin conectar es un estado normal (INFO)."""
+        level = logging.WARNING if self._trusteed_is_connected() else logging.INFO
+        _logger.log(level, "CEL[%s] " + what, eval_id, *args)
 
     def _trusteed_signals_provided(self) -> list:
         """Spec-048 4.9 — señales de carrito que ESTA instalación sabe proyectar.
@@ -498,7 +616,7 @@ class SaleOrderEnforcement(models.Model):
     # escriba en ``cart_attributes`` de aquí abajo tiene que estar en
     # ``_trusteed_signals_provided()``.
     def _trusteed_offline_context(self) -> tuple[dict, dict]:
-        """App Store remediation follow-up (2026-07-11/12) — build the
+        """App Store remediation follow-up — build the
         minimal ``(order_context, cart_attributes)`` pair the offline
         safety-valve evaluator needs (billingCountry/shippingCountry/
         cartTotalCents/itemCount/lineItems + the small subset of
@@ -512,63 +630,37 @@ class SaleOrderEnforcement(models.Model):
         absent (the offline evaluator already treats missing signal as
         "no match", never as a block), never raises.
         """
+        from . import order_payload
+
         order_context: dict = {
             "cartTotalCents": int(round(self.amount_total * 100)),
-            "itemCount": len(self.order_line),
+            "itemCount": len(order_payload.product_lines(self)),  # R018: el envío o un descuento no son artículos
         }
         cart_attributes: dict = {}
 
-        try:
-            ship_partner = getattr(self, "partner_shipping_id", None)
-            if ship_partner and getattr(ship_partner, "country_id", None):
-                code = ship_partner.country_id.code
+        # Países: cada uno por separado, un fallo no pierde al otro.
+        for key, attr in (("shippingCountry", "partner_shipping_id"), ("billingCountry", "partner_invoice_id")):
+            try:
+                partner = getattr(self, attr, None)
+                code = partner.country_id.code if partner and getattr(partner, "country_id", None) else ""
                 if code:
-                    order_context["shippingCountry"] = code
-            bill_partner = getattr(self, "partner_invoice_id", None)
-            if bill_partner and getattr(bill_partner, "country_id", None):
-                code = bill_partner.country_id.code
-                if code:
-                    order_context["billingCountry"] = code
+                    order_context[key] = code
+            except Exception as exc:
+                _logger.debug("CEL offline-context %s unreadable: %s", key, exc)
 
-            line_items = []
-            stored_value_cents = 0
-            for line in self.order_line:
-                if not line.product_id:
-                    continue
-                line_items.append(
-                    {"id": str(line.product_id.id), "qty": int(line.product_uom_qty)}
-                )
-                if line.product_id.detailed_type == "gift" or "gift" in (
-                    line.product_id.name or ""
-                ).lower():
-                    stored_value_cents += int(
-                        round(line.price_unit * line.product_uom_qty * 100)
-                    )
-            if line_items:
-                order_context["lineItems"] = line_items
-            if stored_value_cents > 0:
-                cart_attributes["_stored_value_cents"] = str(stored_value_cents)
+        from . import order_data
 
-            if self.partner_id and (
-                self.partner_id.is_company or self.partner_id.parent_id
-            ):
-                cart_attributes["_b2b_order"] = "true"
-
-            if ship_partner:
-                import re
-
-                addr = " ".join(
-                    filter(None, [ship_partner.street, ship_partner.street2])
-                )
-                if re.search(
-                    r"\b(p\.?\s*o\.?\s*box|apartado|boite postale)\b",
-                    addr,
-                    re.IGNORECASE,
-                ):
-                    cart_attributes["_shipping_po_box"] = "true"
-        except Exception as exc:
-            _logger.debug("CEL offline-context extraction error: %s", exc)
-            # Best-effort — never block on extraction failure.
+        data, unavailable = order_data.read_all(self, reraise=_reraise_if_db_error)  # un error de base de datos no es «dato ilegible»
+        if unavailable:
+            _logger.warning("CEL offline-context: unreadable order data: %s", ",".join(unavailable))
+        if data.get("lineItems"):
+            order_context["lineItems"] = [{"id": l["id"], "qty": l["qty"]} for l in data["lineItems"]]
+        if data.get("storedValueCents", 0) > 0:
+            cart_attributes["_stored_value_cents"] = str(data["storedValueCents"])
+        if data.get("b2b"):
+            cart_attributes["_b2b_order"] = "true"
+        if data.get("shippingPoBox"):
+            cart_attributes["_shipping_po_box"] = "true"
 
         return order_context, cart_attributes
 
@@ -588,7 +680,7 @@ class SaleOrderEnforcement(models.Model):
         verified ``agentId``; an organic payload stays byte-for-byte as before.
 
         `agent_id` is None for an organic (non-agentic) sale order — App Store
-        remediation 2026-07-11. The shared evaluator's ruleCode-identity
+        remediation. The shared evaluator's ruleCode-identity
         `appliesTo` partition safely excludes AGENT-only rules in that case
         while still evaluating universal merchant policy rules.
 
@@ -608,10 +700,12 @@ class SaleOrderEnforcement(models.Model):
         installation_id: str = str(creds.get("installationId") or "")
         hmac_secret: str = str(creds.get("hmacSecret") or "")
 
-        if not merchant_id or not installation_id or not hmac_secret:
-            _logger.warning(
-                "CEL[%s] layer-2 skipped — missing installation credentials", eval_id
-            )
+        if not installation_id or not hmac_secret:
+            # Sin conectar con Trusteed (sin identificador ni secreto) es un estado normal: informativo.
+            _logger.info("CEL[%s] layer-2 skipped — store not connected", eval_id)
+            return None
+        if not merchant_id:
+            _logger.warning("CEL[%s] layer-2 skipped — connected store without merchant id", eval_id)
             return None
 
         from ..utils.ssrf import validate_api_base
@@ -619,92 +713,43 @@ class SaleOrderEnforcement(models.Model):
             _logger.warning("CEL[%s] layer-2 SSRF check failed: %s", eval_id, api_base)
             return None
 
-        # Build enriched order context
-        order_lines = []
-        product_categories = set()
-        lowest_stock = None
-        has_subscription = False
-        stored_value_cents = 0
-        is_b2b = False
+        # Build enriched order context. Cada dato se lee por separado (order_data): un fallo
+        # no arrastra a los demás y el dato perdido se declara en ``_context_unavailable``.
+        from . import order_data
+
+        from . import order_payload
+
         cart_attributes: dict[str, str] = {}
-        discount_codes: list[str] = []
+        # Spec-048 P2.8 — merge nonce-consume flags (replay / indeterminate) computed by
+        # _consume_nonce_with_failure_mode(). They come ONLY from the ``nonce_attrs`` argument:
+        # never from ``env.context``, which an RPC client fully controls.
+        # Van ANTES de leer el pedido: una lectura rota no puede perder la marca de repetición.
+        if isinstance(nonce_attrs, dict):
+            cart_attributes.update(nonce_attrs)
 
-        try:
-            # Line items
-            for line in self.order_line:
-                if line.product_id:
-                    priceCents = int(round(line.price_unit * 100))
-                    order_lines.append({
-                        "id": str(line.product_id.id),
-                        "qty": int(line.product_uom_qty),
-                        "priceCents": priceCents,
-                    })
-                    # Categories — categ_id is a Many2one (single record), not a
-                    # recordset to iterate. Traverse parent_id to capture the full
-                    # category tree (e.g. "All / Saleable / Software" → 3 entries),
-                    # so R032 category-block rules see ancestors too.
-                    categ = line.product_id.categ_id
-                    while categ:
-                        if categ.name:
-                            product_categories.add(categ.name)
-                        categ = getattr(categ, "parent_id", None)
-                    # Stock
-                    qty_avail = line.product_id.qty_available
-                    if lowest_stock is None or qty_avail < lowest_stock:
-                        lowest_stock = qty_avail
-                    # Subscription detection (Odoo recurring products)
-                    if hasattr(line, 'recurring_invoice') and line.recurring_invoice:
-                        has_subscription = True
-                    # Gift card / stored value (Odoo gift card products often have type 'gift')
-                    if line.product_id.detailed_type == 'gift' or 'gift' in (line.product_id.name or '').lower():
-                        stored_value_cents += int(round(line.price_unit * line.product_uom_qty * 100))
+        data, unavailable = order_data.read_all(self, eval_id, reraise=_reraise_if_db_error)
+        order_lines = data.get("lineItems", [])
+        product_categories = data.get("productCategories", set())
+        lowest_stock = data.get("lowestStock")
+        has_subscription = data.get("subscription", False)
+        stored_value_cents = data.get("storedValueCents", 0)
+        is_b2b = data.get("b2b", False)
+        discount_codes = data.get("discountCodes", [])
 
-            # B2B detection (Odoo: check if customer has a company)
-            if self.partner_id and self.partner_id.is_company:
-                is_b2b = True
-            elif self.partner_id and self.partner_id.parent_id:
-                is_b2b = True
-
-            if product_categories:
-                cart_attributes["_product_categories"] = ",".join(sorted(product_categories))
-                cart_attributes["_product_platform"] = "odoo"
-            if lowest_stock is not None:
-                cart_attributes["_lowest_stock"] = str(int(lowest_stock))
-            if has_subscription:
-                cart_attributes["_subscription"] = "true"
-                cart_attributes["_autorenew"] = "true"
-            if stored_value_cents > 0:
-                cart_attributes["_stored_value_cents"] = str(stored_value_cents)
-            if is_b2b:
-                cart_attributes["_b2b_order"] = "true"
-
-            # Spec-048 P2.8 — merge nonce-consume flags (replay / indeterminate)
-            # computed by _consume_nonce_with_failure_mode(). They come ONLY
-            # from the ``nonce_attrs`` argument: never from ``env.context``,
-            # which an RPC client fully controls (Task 27a, M1).
-            if isinstance(nonce_attrs, dict):
-                cart_attributes.update(nonce_attrs)
-
-            # Coupon codes
-            discount_codes = []
-            if hasattr(self, 'coupon_ids'):
-                discount_codes = [c.code for c in self.coupon_ids if c.code]
-            elif hasattr(self, 'code_promo_program_id') and self.code_promo_program_id:
-                discount_codes = [self.code_promo_program_id.name]
-
-            # Shipping address for PO box detection
-            if self.partner_shipping_id:
-                import re
-                addr = " ".join(filter(None, [
-                    self.partner_shipping_id.street,
-                    self.partner_shipping_id.street2,
-                ]))
-                if re.search(r'\b(p\.?\s*o\.?\s*box|apartado|boite postale)\b', addr, re.IGNORECASE):
-                    cart_attributes["_shipping_po_box"] = "true"
-
-        except Exception as exc:
-            _logger.warning("CEL[%s] cart context extraction error: %s", eval_id, exc)
-            # Best-effort — never block on extraction failure
+        if product_categories:
+            cart_attributes["_product_categories"] = ",".join(sorted(product_categories))
+            cart_attributes["_product_platform"] = "odoo"
+        if lowest_stock is not None:
+            cart_attributes["_lowest_stock"] = str(int(lowest_stock))
+        if has_subscription:
+            cart_attributes["_subscription"] = "true"
+            cart_attributes["_autorenew"] = "true"
+        if stored_value_cents > 0:
+            cart_attributes["_stored_value_cents"] = str(stored_value_cents)
+        if is_b2b:
+            cart_attributes["_b2b_order"] = "true"
+        if data.get("shippingPoBox"):
+            cart_attributes["_shipping_po_box"] = "true"
 
         # ── R004 / R008 / R013: JWT-based attributes (single decode pass) ──────
         # Resolve agent token: prefer field value, fall back to ORM context.
@@ -758,11 +803,7 @@ class SaleOrderEnforcement(models.Model):
 
             # R013: Return-policy mismatch — compare agent claim vs cart items
             agent_return_policy = jwt_payload.get("return_policy", "").lower()
-            has_final_sale = any(
-                line.product_id.detailed_type == "service"
-                for line in self.order_line
-                if line.product_id
-            )
+            has_final_sale = data.get("hasServiceLine", False)
             if has_final_sale and agent_return_policy != "final_sale":
                 cart_attributes["_return_policy_mismatch"] = "true"
 
@@ -771,15 +812,15 @@ class SaleOrderEnforcement(models.Model):
             if is_b2b and po_hash:
                 cart_attributes["_purchase_order_hash"] = po_hash
         except Exception as exc:
+            _reraise_if_db_error(exc)
             _logger.debug("CEL[%s] R004/R008/R013 extraction error: %s", eval_id, exc)
+            unavailable.append("credentialAttributes")  # declarado, no callado: lo que no se pudo leer no se manda como si no existiera
             # Fail silently — never block checkout on rule-attribute extraction
 
         # ── R015: Price delta — order line price vs current product list price ──
         try:
             max_delta_bps = 0
-            for line in self.order_line:
-                if not line.product_id:
-                    continue
+            for line in order_payload.product_lines(self):
                 list_price_cents = int(round(line.product_id.list_price * 100))
                 line_price_cents = int(round(line.price_unit * 100))
                 if list_price_cents > 0:
@@ -791,35 +832,53 @@ class SaleOrderEnforcement(models.Model):
             if max_delta_bps > 0:
                 cart_attributes["_price_delta_bps"] = str(max_delta_bps)
         except Exception as exc:
+            _reraise_if_db_error(exc)
             _logger.debug("CEL[%s] R015 price-delta extraction error: %s", eval_id, exc)
+            unavailable.append("priceDelta")
             # Fail silently — never block checkout on rule-attribute extraction
 
         # Shipping/billing country — best-effort; partner fields may be unset.
         shipping_country = ""
         billing_country = ""
-        ship_partner = getattr(self, "partner_shipping_id", None)
-        if ship_partner and getattr(ship_partner, "country_id", None):
-            shipping_country = ship_partner.country_id.code or ""
-        bill_partner = getattr(self, "partner_invoice_id", None)
-        if bill_partner and getattr(bill_partner, "country_id", None):
-            billing_country = bill_partner.country_id.code or ""
+        try:
+            ship_partner = getattr(self, "partner_shipping_id", None)
+            if ship_partner and getattr(ship_partner, "country_id", None):
+                shipping_country = ship_partner.country_id.code or ""
+            bill_partner = getattr(self, "partner_invoice_id", None)
+            if bill_partner and getattr(bill_partner, "country_id", None):
+                billing_country = bill_partner.country_id.code or ""
+        except Exception as exc:
+            _reraise_if_db_error(exc)
+            _logger.warning("CEL[%s] country extraction error: %s", eval_id, exc)
+            shipping_country = billing_country = ""
+            unavailable.append("countries")
 
         payment_method = self._trusteed_resolve_payment_method()
+        order_lines, too_many_lines = order_payload.capped(order_lines, order_payload.MAX_LINES)
+        if too_many_lines:
+            unavailable.append("lineItems")
+        discount_codes, too_many_codes = order_payload.capped(discount_codes, order_payload.MAX_CODES)
+        if too_many_codes:
+            unavailable.append("discountCodes")
+        score = order_payload.trust_score(agent_trust_score)
 
         payload = {
             "merchantId": merchant_id,
             "agentId": agent_id,
             "orderContext": {
-                "cartTotalCents": int(round(self.amount_total * 100)),
+                "cartTotalCents": order_payload.bounded_int(self.amount_total * 100),
                 "currency": self.currency_id.name if self.currency_id else "EUR",
-                "itemCount": len(self.order_line),
-                "agentTrustScore": agent_trust_score,
+                "itemCount": len(order_payload.product_lines(self)),
+                # Sin puntuación la clave se OMITE; nunca se manda ``null``.
+                **({"agentTrustScore": score} if score is not None else {}),
                 **({"billingCountry": billing_country} if billing_country else {}),
                 **({"shippingCountry": shipping_country} if shipping_country else {}),
-                **({"paymentMethod": payment_method} if payment_method else {}),
+                **({"paymentMethod": payment_method[:64]} if payment_method else {}),
                 **({"lineItems": order_lines} if order_lines else {}),
                 **({"discountCodes": discount_codes} if discount_codes else {}),
                 **({"cartAttributes": cart_attributes} if cart_attributes else {}),
+                # Aditivo: lo que no se pudo leer.
+                **({order_payload.CONTEXT_UNAVAILABLE_KEY: unavailable} if unavailable else {}),
             },
             "platform": "ODOO",
             "installationId": installation_id,
@@ -851,13 +910,19 @@ class SaleOrderEnforcement(models.Model):
                 timeout=5,
             )
         except Exception as exc:
-            _logger.warning("CEL[%s] layer-2 request failed: %s", eval_id, exc)
+            _logger.warning("CEL[%s] layer-2: no answer from the server (%s)", eval_id, type(exc).__name__)
             return None
 
         if resp.status_code != 200:
-            _logger.warning(
-                "CEL[%s] layer-2 returned HTTP %s", eval_id, resp.status_code
-            )
+            if 400 <= resp.status_code < 500:
+                _logger.warning(
+                    "CEL[%s] layer-2: the server REJECTED the request (HTTP %s); the order was not evaluated by the server rules",
+                    eval_id, resp.status_code,
+                )
+            else:
+                _logger.warning(
+                    "CEL[%s] layer-2: server error or unexpected answer (HTTP %s)", eval_id, resp.status_code
+                )
             return None
 
         try:
@@ -912,10 +977,20 @@ class SaleOrderEnforcement(models.Model):
         if self.x_trusteed_payment_method:
             return str(self.x_trusteed_payment_method).lower().strip()
 
+        # Evaluación ANTES de cobrar: la transacción aún no existe; el método viene marcado (objeto, no JSON).
+        from .payment_gate import PrepayMethod
+
+        prepay = PrepayMethod.from_context(self.env.context)
+        if prepay is not None:
+            return prepay.lower().strip()
+
         # Safe fallback: transaction_ids only exists when the `payment` module is
         # installed (not a hard dependency of this addon).
-        if hasattr(self, "transaction_ids") and self.transaction_ids:
-            done_tx = self.transaction_ids.filtered(
+        # sudo en TODA la lectura (también el hasattr): un vendedor o el portal no leen payment.transaction y
+        # el AccessError taparía el medio de pago (R022).
+        transactions = getattr(self.sudo(), "transaction_ids", None)
+        if transactions:
+            done_tx = transactions.filtered(
                 lambda t: t.state in ("done", "authorized")
             ).sorted("create_date", reverse=True)[:1]
             if done_tx:
@@ -969,7 +1044,7 @@ class SaleOrderEnforcement(models.Model):
             return
 
         # Kill-switch — FR-070a: emergency stop for ALL agentic traffic — y sólo
-        # ese (auditoría 2026-09-27). Mirrors _trusteed_cel_enforce(); never
+        # ese. Mirrors _trusteed_cel_enforce(); never
         # degrades to fail-open in balanced/permissive on the headless create path.
         if is_agentic and snapshot.get("killSwitch") is True:
             _logger.warning(
@@ -991,15 +1066,12 @@ class SaleOrderEnforcement(models.Model):
             )
             return
 
-        # Task 27a (M3): un agente con token NO puede crear un pedido ya en
-        # 'sale'. Aquí no hay registro (ni id, ni importe, ni líneas): el
-        # ``checkoutIntentHash`` iba con ``orderId: "pending"`` y el importe de
-        # ``vals`` (casi siempre ``""``), o sea un token que no queda atado a
-        # ESTE pedido ni a su importe, y el camino se saltaba la capa 2, la
-        # válvula y el tope R030. Se rechaza SIN verificar el token ni consumir
-        # su ``jti`` (sigue siendo válido para ``action_confirm``): se crea el
-        # presupuesto y se confirma con ``action_confirm``, que sí evalúa con el
-        # id y el importe reales.
+        # Un agente con token NO puede crear un pedido ya en 'sale'. Aquí no hay
+        # registro (ni id, ni importe, ni líneas): el token no quedaría atado a ESTE
+        # pedido ni a su importe, y se saltaría la capa 2, la válvula y el tope R030.
+        # Se rechaza SIN verificar el token ni consumir su ``jti`` (sigue siendo
+        # válido para ``action_confirm``): se crea el presupuesto y se confirma con
+        # ``action_confirm``, que sí evalúa con el id y el importe reales.
         _logger.warning(
             "CEL[%s] headless create in state 'sale' with an agent token — rejected "
             "(confirm with action_confirm)",
@@ -1015,6 +1087,20 @@ class SaleOrderEnforcement(models.Model):
 # ------------------------------------------------------------------
 # Module-level helpers (no ORM access, pure functions)
 # ------------------------------------------------------------------
+
+
+class RuleBlock(ValidationError):
+    """Rechazo POR REGLA, con la regla a mano (lo distingue de averías y de la identidad)."""
+
+    trusteed_rule: Optional[str] = None
+    trusteed_category: Optional[str] = None
+
+
+def _rule_block(message: str, rule: str, category: Optional[str] = None) -> RuleBlock:
+    exc = RuleBlock(message)
+    exc.trusteed_rule = rule
+    exc.trusteed_category = category
+    return exc
 
 
 def _positive_int(value) -> Optional[int]:
@@ -1089,8 +1175,8 @@ def _consume_nonce_with_failure_mode(
     agent_did = str(verify_result.get("agentId", ""))
     exp = int(verify_result.get("exp", 0))
     if not jti or not agent_did:
-        # verify_agent_token guarantees both — defensive return.
-        return {}
+        # verify_agent_token guarantees both. Si faltaran no hay identidad aceptada: nunca ``{}`` (= ACCEPTED, deja marca).
+        return {"_agent_token_nonce_unavailable": "true"}
 
     IrParam = env["ir.config_parameter"].sudo()
     api_base = IrParam.get_param("trusteed.api_base", "https://api.trusteed.xyz")

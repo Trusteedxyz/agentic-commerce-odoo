@@ -44,7 +44,7 @@ class TrusteedPanel extends Component {
 
     // rpc used to call /trusteed/token with Odoo auth + CSRF. Odoo 17+
     // dropped the injectable "rpc" service in favor of a plain import
-    // (verified empirically 2026-07-23: useService("rpc") throws
+    // (verified empirically: useService("rpc") throws
     // "Service rpc is not available" on this Odoo 18 build).
     this.rpcService = rpc;
 
@@ -163,7 +163,7 @@ class TrusteedPanel extends Component {
     const rootEl = this.rootRef.el?.querySelector("#amcp-root");
     if (!rootEl || !window.TrusteedEmbed?.mount) return;
 
-    // A11 (auditoría 2026-09-26) — antes el token se pedía UNA vez y se
+    // A11 — antes el token se pedía UNA vez y se
     // devolvía para siempre desde un cierre. Caduca en ≤900 s, así que a los
     // 15 minutos cada sondeo del panel devolvía 401 y el panel caía. Ahora la
     // caché la lleva `TrusteedEmbed.createTokenSource` (caducidad real, una
@@ -187,7 +187,7 @@ class TrusteedPanel extends Component {
       // no el del panel. Ver `_resolveLocale`.
       locale: this._resolveLocale(),
       // Without this the bundle falls back to its built-in default
-      // (production api.trusteed.xyz) — verified empirically 2026-07-23,
+      // (production api.trusteed.xyz) — verified empirically,
       // mirrors how the WooCommerce/PrestaShop loaders pass their own
       // configured apiBase into this same mount() call.
       apiBase,

@@ -75,6 +75,7 @@ _ensure_pkg(_MODELS_PKG)
 _ensure_pkg(_UTILS_PKG)
 _ssrf_mod = _load_module("utils/ssrf.py", f"{_UTILS_PKG}.ssrf", _UTILS_PKG)
 _load_module("utils/agent_reason.py", f"{_UTILS_PKG}.agent_reason", _UTILS_PKG)
+_load_module("utils/person_message.py", f"{_UTILS_PKG}.person_message", _UTILS_PKG)
 sys.modules[_UTILS_PKG].ssrf = _ssrf_mod  # type: ignore[attr-defined]
 _verifier_mod = _load_module(
     "models/enforcement_token_verifier.py", f"{_MODELS_PKG}.enforcement_token_verifier", _MODELS_PKG
@@ -83,13 +84,19 @@ _load_module("models/offline_safety_valve_evaluator.py", f"{_MODELS_PKG}.offline
 _nonce_mod = _load_module("models/nonce_consumer.py", f"{_MODELS_PKG}.nonce_consumer", _MODELS_PKG)
 sys.modules[_MODELS_PKG].nonce_consumer = _nonce_mod  # type: ignore[attr-defined]
 _load_module("models/platform_flow.py", f"{_MODELS_PKG}.platform_flow", _MODELS_PKG)
+_load_module("models/payment_gate.py", f"{_MODELS_PKG}.payment_gate", _MODELS_PKG)
+_load_module("models/order_payload.py", f"{_MODELS_PKG}.order_payload", _MODELS_PKG)
+_load_module("models/order_data.py", f"{_MODELS_PKG}.order_data", _MODELS_PKG)
 _load_module("models/agent_did_guard.py", f"{_MODELS_PKG}.agent_did_guard", _MODELS_PKG)
 _load_module("models/headless_human_valve.py", f"{_MODELS_PKG}.headless_human_valve", _MODELS_PKG)  # Task 38d
 _load_module("models/snapshot_payload_decoder.py", f"{_MODELS_PKG}.snapshot_payload_decoder", _MODELS_PKG)  # Task 24
 _snapshot_mod = _load_module("models/enforcement_snapshot.py", f"{_MODELS_PKG}.enforcement_snapshot", _MODELS_PKG)
 _enforcement_mod = _load_module("models/sale_order_enforcement.py", f"{_MODELS_PKG}.sale_order_enforcement", _MODELS_PKG)
 
-SaleOrderEnforcement = _enforcement_mod.SaleOrderEnforcement
+_load_module("models/cobro_state.py", f"{_MODELS_PKG}.cobro_state", _MODELS_PKG)
+_cobro_mod = _load_module("models/sale_order_cobro.py", f"{_MODELS_PKG}.sale_order_cobro", _MODELS_PKG)
+# En Odoo ambas clases extienden ``sale.order``; aquí se juntan como el registro de modelos las junta.
+SaleOrderEnforcement = type("SaleOrderEnforcement", (_enforcement_mod.SaleOrderEnforcement, _cobro_mod.SaleOrderCobro), {})
 EnforcementSnapshotService = _snapshot_mod.EnforcementSnapshotService
 
 _FIXTURE = json.loads(
@@ -318,6 +325,9 @@ class _Env:
         self.context = dict(context or {})
         self.svc = _Svc()
         self.svc.env = self
+
+    def _(self, text, *args):  # el ``env._`` de Odoo, sin traducción
+        return text % args if args else text
 
     def __getitem__(self, key):
         models = {
@@ -680,7 +690,7 @@ class TestCachedSnapshotAndLayer2Down:
 
     def test_human_own_cap_still_blocks_offline(self):
         server = _Server(_payload(mode="permissive"), evaluate="down")
-        with pytest.raises(ValidationError, match="merchant_policy"):
+        with pytest.raises(ValidationError, match="store.s conditions"):
             _enforce(_make_order(token=None, amount_total=180.0), server)
 
     def test_human_is_not_blocked_offline_by_an_agent_only_rule(self):
@@ -772,7 +782,7 @@ class TestInternalErrorGuard:
                 _make_order()._trusteed_cel_enforce_vals({"company_id": 1, "state": "sale", "x_trusteed_agent_token": _agent_token()})
 
     def test_a_rule_block_is_not_swallowed_by_the_guard(self):
-        with pytest.raises(ValidationError, match="merchant_policy"):
+        with pytest.raises(ValidationError, match="store.s conditions"):
             _enforce(_make_order(token=None, amount_total=180.0), _Server(_payload(), evaluate="down"))
 
 
@@ -854,7 +864,7 @@ class TestPayload:
         assert list(body.keys())[-1] == "endpointClass"
 
 
-# ── Revisión final (Task 27a): el contexto de un cliente RPC no decide nada ──
+# ── El contexto de un cliente RPC no decide nada ──
 # Un cliente de execute_kw controla el ``context`` entero. Ninguna clave suya
 # puede cambiar lo que se manda a las reglas, quién es el agente ni si se evalúa.
 

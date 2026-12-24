@@ -10,6 +10,11 @@ from . import enforcement_snapshot
 from . import enforcement_token_verifier
 from . import nonce_consumer  # noqa: F401 — spec-048 P2.8 backend replay protection
 from . import sale_order_enforcement          # T081: sale.order confirm/create/write gates
+from . import payment_gate  # noqa: F401 — cobro: huella y reglas puras
+from . import order_payload  # noqa: F401 — cuerpo de /v1/rules/evaluate acotado
+from . import cobro_state  # cobro: marcas en tablas propias
+from . import sale_order_cobro  # cobro: evaluar antes de cobrar, huella, avisos
+from . import payment_transaction  # cobro: evaluar antes de cobrar (payment.transaction.create)
 from . import enforcement_company_map         # T085: multi-company merchantId mapping
 # spec-048 4.9 — reporte de capacidades de señales (negociación con el servidor)
 from . import capabilities_reporter          # noqa: F401 — invocado desde hooks.py

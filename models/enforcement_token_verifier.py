@@ -25,7 +25,7 @@ from typing import Optional
 
 _logger = logging.getLogger(__name__)
 
-# B5 (2026-10-01) — formato del identificador de un solo uso. El contrato
+# B5 — formato del identificador de un solo uso. El contrato
 # CANÓNICO es el claim `nonce` (`AgentTokenPayloadSchema`: string 16..64;
 # el verificador del servidor consume `payload.nonce`). `jti` sólo se acepta
 # como ALIAS HEREDADO cuando `nonce` está ausente, con los MISMOS límites. El
@@ -44,7 +44,7 @@ _EXP_CLOCK_SKEW_SECONDS = 30
 # (con un tope de ventana, un `iat` adelantado daría un token de vida deslizante)
 # y el token no puede ser más viejo que `_MAX_TOKEN_AGE_SECONDS` desde su `iat`.
 #
-# Decisión 48 (2026-10-02): el MISMO número en todos los verificadores — los
+# Decisión 48: el MISMO número en todos los verificadores — los
 # 300 s que declara el contrato (`AgentTokenPayloadSchema`: `exp - iat <= 300`).
 # Aquí y en WooCommerce eran 120 s, y los agentes emiten sus propios tokens con
 # hasta 300 s de vida: un tope menor rechazaba tokens legítimos que el servidor
@@ -219,7 +219,7 @@ def verify_agent_token(
     # (canónico) o, sólo si `nonce` está AUSENTE, `jti` (alias heredado). Si
     # `nonce` viene y está malformado el token es inválido aunque `jti` sea
     # correcto (no se «rescata» con el alias). Ambos presentes y distintos ⇒
-    # manda `nonce`. Obligatorio y fail-closed (H4, 2026-07-28): sin
+    # manda `nonce`. Obligatorio y fail-closed (H4): sin
     # identificador válido no hay detección de replay y el token no vale.
     nonce_raw = payload["nonce"] if "nonce" in payload else payload.get("jti")
     if not isinstance(nonce_raw, str):

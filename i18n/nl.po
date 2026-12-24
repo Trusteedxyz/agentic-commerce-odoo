@@ -1,4 +1,4 @@
-# Translation of trusteed (Dutch)
+#
 msgid ""
 msgstr ""
 "Project-Id-Version: trusteed\n"
@@ -8,73 +8,148 @@ msgstr ""
 "Content-Transfer-Encoding: 8bit\n"
 
 #. module: trusteed
-msgid "Trusteed Trust Center"
-msgstr "Trusteed Vertrouwenscentrum"
-
-#. module: trusteed
-msgid "Trust Center"
-msgstr "Vertrouwenscentrum"
-
-#. module: trusteed
-msgid "Settings"
-msgstr "Instellingen"
-
-#. module: trusteed
-msgid "Trusteed User"
-msgstr "Trusteed Gebruiker"
-
-#. module: trusteed
-msgid "Trusteed Administrator"
-msgstr "Trusteed Beheerder"
-
-#. module: trusteed
-msgid "Merchant ID"
-msgstr "Handelaar ID"
-
-#. module: trusteed
-msgid "Bootstrap Secret"
-msgstr "Bootstrap Geheim"
-
-#. module: trusteed
+#: model:ir.model.fields,field_description:trusteed.field_res_config_settings__trusteed_api_base
+#: model_terms:ir.ui.view,arch_db:trusteed.res_config_settings_view_trusteed
 msgid "API Base URL"
 msgstr "API Basis URL"
 
 #. module: trusteed
-msgid "Trusteed Settings"
-msgstr "Trusteed Instellingen"
+#: model:ir.model.fields,field_description:trusteed.field_res_config_settings__trusteed_bootstrap_secret
+#: model:ir.model.fields,field_description:trusteed.field_trusteed_setup_wizard__bootstrap_secret
+#: model_terms:ir.ui.view,arch_db:trusteed.res_config_settings_view_trusteed
+msgid "Bootstrap Secret"
+msgstr "Bootstrap Geheim"
 
 #. module: trusteed
-msgid "Welcome"
-msgstr "Welkom"
-
-#. module: trusteed
-msgid "Connect"
-msgstr "Verbinden"
-
-#. module: trusteed
-msgid "Enter Credentials"
-msgstr "Inloggegevens Invoeren"
-
-#. module: trusteed
-msgid "Test Connection"
-msgstr "Verbinding Testen"
-
-#. module: trusteed
-msgid "Connection Successful"
-msgstr "Verbinding Geslaagd"
-
-#. module: trusteed
-msgid "Connection Failed"
-msgstr "Verbinding Mislukt"
-
-#. module: trusteed
-msgid "Re-authenticate"
-msgstr "Opnieuw Authenticeren"
-
-#. module: trusteed
+#: model:ir.model.fields,field_description:trusteed.field_trusteed_company_enforcement_map__company_id
 msgid "Company"
 msgstr "Bedrijf"
 
 #. module: trusteed
-msgid "Active Companies"
-msgstr "Actieve Bedrijven"
+#: model:ir.model.fields.selection,name:trusteed.selection__trusteed_setup_wizard__state__credentials
+msgid "Enter Credentials"
+msgstr "Inloggegevens Invoeren"
+
+#. module: trusteed
+#: model:ir.model.fields,field_description:trusteed.field_res_config_settings__trusteed_merchant_id
+#: model:ir.model.fields,field_description:trusteed.field_trusteed_company_enforcement_map__merchant_id
+#: model:ir.model.fields,field_description:trusteed.field_trusteed_setup_wizard__merchant_id
+#: model_terms:ir.ui.view,arch_db:trusteed.res_config_settings_view_trusteed
+msgid "Merchant ID"
+msgstr "Handelaar ID"
+
+#. module: trusteed
+#. odoo-python
+#: code:addons/trusteed/models/sale_order_cobro.py:0
+msgid "Order confirmed after payment: review"
+msgstr "Bestelling bevestigd na betaling: controleren"
+
+#. module: trusteed
+#. odoo-python
+#: code:addons/trusteed/models/payment_transaction.py:0
+#: code:addons/trusteed/tests/test_odoo_cobro.py:0
+#: model_terms:ir.ui.view,arch_db:trusteed.view_sales_order_filter_paid_unconfirmed
+msgid "Paid, not confirmed"
+msgstr "Betaald, niet bevestigd"
+
+#. module: trusteed
+#. odoo-python
+#: code:addons/trusteed/utils/person_message.py:0
+msgid "Rule “%s” blocks this order."
+msgstr "De regel “%s” blokkeert deze bestelling."
+
+#. module: trusteed
+#: model:ir.ui.menu,name:trusteed.menu_trusteed_settings
+msgid "Settings"
+msgstr "Instellingen"
+
+#. module: trusteed
+#: model:ir.model.fields.selection,name:trusteed.selection__trusteed_setup_wizard__state__test
+#: model_terms:ir.ui.view,arch_db:trusteed.view_trusteed_setup_wizard_form
+msgid "Test Connection"
+msgstr "Verbinding Testen"
+
+#. module: trusteed
+#. odoo-python
+#: code:addons/trusteed/models/sale_order_cobro.py:0
+msgid ""
+"The order breaks the rule “%s”, but it was confirmed because the payment had"
+" already been taken. Please review it."
+msgstr ""
+"De bestelling overtreedt de regel “%s”, maar is bevestigd omdat de betaling "
+"al was gedaan. Controleer haar."
+
+#. module: trusteed
+#. odoo-python
+#: code:addons/trusteed/utils/person_message.py:0
+msgid "The store does not accept this payment method for this order."
+msgstr "De winkel accepteert deze betaalmethode niet voor deze bestelling."
+
+#. module: trusteed
+#. odoo-python
+#: code:addons/trusteed/utils/person_message.py:0
+msgid "The store does not deliver this order to that destination."
+msgstr "De winkel levert deze bestelling niet op die bestemming."
+
+#. module: trusteed
+#. odoo-python
+#: code:addons/trusteed/utils/person_message.py:0
+msgid "The store is not accepting this order right now."
+msgstr "De winkel accepteert deze bestelling op dit moment niet."
+
+#. module: trusteed
+#. odoo-python
+#: code:addons/trusteed/utils/person_message.py:0
+msgid ""
+"This order doesn't meet the store's conditions. Contact the store if you "
+"think this is a mistake."
+msgstr ""
+"Deze bestelling voldoet niet aan de voorwaarden van de winkel. Neem contact "
+"op met de winkel als je denkt dat dit een vergissing is."
+
+#. module: trusteed
+#. odoo-python
+#: code:addons/trusteed/models/payment_transaction.py:0
+msgid ""
+"This order has a completed payment but was not confirmed. Decide whether to "
+"confirm it or refund it."
+msgstr ""
+"Deze bestelling is betaald maar niet bevestigd. Beslis of je haar bevestigt "
+"of terugbetaalt."
+
+#. module: trusteed
+#: model:ir.ui.menu,name:trusteed.menu_trusteed_trust
+msgid "Trust Center"
+msgstr "Vertrouwenscentrum"
+
+#. module: trusteed
+#: model:res.groups,name:trusteed.group_admin
+msgid "Trusteed Administrator"
+msgstr "Trusteed Beheerder"
+
+#. module: trusteed
+#: model:ir.actions.act_window,name:trusteed.action_trusteed_settings
+msgid "Trusteed Settings"
+msgstr "Trusteed Instellingen"
+
+#. module: trusteed
+#: model:ir.actions.client,name:trusteed.action_trusteed_client
+#: model_terms:ir.ui.view,arch_db:trusteed.res_config_settings_view_trusteed
+msgid "Trusteed Trust Center"
+msgstr "Trusteed Vertrouwenscentrum"
+
+#. module: trusteed
+#: model:res.groups,name:trusteed.group_user
+msgid "Trusteed User"
+msgstr "Trusteed Gebruiker"
+
+#. module: trusteed
+#: model:ir.model.fields.selection,name:trusteed.selection__trusteed_setup_wizard__state__welcome
+msgid "Welcome"
+msgstr "Welkom"
+
+#. module: trusteed
+#. odoo-python
+#: code:addons/trusteed/models/sale_order_cobro.py:0
+msgid "%s (no active salesperson or sales manager to assign it to)"
+msgstr "%s (geen actieve verkoper of verkoopmanager om het aan toe te wijzen)"

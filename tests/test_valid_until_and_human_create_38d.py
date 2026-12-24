@@ -173,12 +173,12 @@ def _create(model, server, vals=None):
 class TestHeadlessCreateOfAPersonGetsTheOfflineValve:
     def test_a_person_over_the_r030_cap_is_blocked(self):
         server = _w._Server(_w._payload(mode="permissive"))
-        with pytest.raises(ValidationError, match="merchant_policy"):
+        with pytest.raises(ValidationError, match="store.s conditions"):
             _create(_created(amount=180.0), server)
 
     def test_the_valve_never_calls_layer2_nor_the_nonce_service(self):
         server = _w._Server(_w._payload())
-        with pytest.raises(ValidationError, match="merchant_policy"):
+        with pytest.raises(ValidationError, match="store.s conditions"):
             _create(_created(amount=180.0), server)
         assert server.posts(_w._EVALUATE_URL) == []
         assert server.posts(_w._NONCE_URL) == []
@@ -190,10 +190,10 @@ class TestHeadlessCreateOfAPersonGetsTheOfflineValve:
         assert len(model.base_creates) == 1
         assert server.posts(_w._EVALUATE_URL) == []
 
-    def test_the_message_names_the_rule_and_the_evaluation(self):
+    def test_the_person_gets_a_plain_phrase_without_internal_code(self):
         with pytest.raises(ValidationError) as got:
             _create(_created(amount=180.0), _w._Server(_w._payload()))
-        assert "trusteed:merchant_policy" in str(got.value) and "evaluationId=" in str(got.value)
+        assert "store's conditions" in str(got.value) and "trusteed:" not in str(got.value) and "R030" not in str(got.value)
 
     @pytest.mark.parametrize("snapshot", ["down", "http500", "tampered"])
     def test_a_missing_or_tampered_snapshot_lets_the_person_through(self, snapshot):
@@ -292,7 +292,7 @@ class TestHeadlessCreateOfAPersonGetsTheOfflineValve:
         many = _Many([first, second])
         with patch.object(_w._OrmBase, "create", lambda self_, vals_list: many):
             g, p = _w._net(_w._Server(_w._payload()))
-            with g, p, pytest.raises(ValidationError, match="merchant_policy"):
+            with g, p, pytest.raises(ValidationError, match="store.s conditions"):
                 first.create([dict(_HUMAN_VALS), dict(_HUMAN_VALS)])
 
     def test_the_context_token_makes_it_an_agent_not_a_person(self):
@@ -340,7 +340,7 @@ class TestAgentsKeepTheirCurrentPath:
         server = _w._Server(_w._payload(), evaluate="down")
         order = _w._make_order(token=None, amount_total=180.0)
         g, p = _w._net(server)
-        with g, p, pytest.raises(ValidationError, match="merchant_policy"):
+        with g, p, pytest.raises(ValidationError, match="store.s conditions"):
             order.action_confirm()
 
 

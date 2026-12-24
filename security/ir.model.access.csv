@@ -5,3 +5,6 @@ access_trusteed_ai_tool_user,trusteed.ai.tool user,model_trusteed_ai_tool,base.g
 access_trusteed_ai_tool_admin,trusteed.ai.tool admin,model_trusteed_ai_tool,trusteed.group_admin,1,1,1,1
 access_trusteed_company_map_admin,trusteed.company.enforcement.map admin,model_trusteed_company_enforcement_map,trusteed.group_admin,1,1,1,1
 access_trusteed_company_map_user,trusteed.company.enforcement.map user,model_trusteed_company_enforcement_map,base.group_user,1,0,0,0
+access_trusteed_order_cobro_none,trusteed.order.cobro none,model_trusteed_order_cobro,,0,0,0,0
+access_trusteed_tx_hold_none,trusteed.tx.hold none,model_trusteed_tx_hold,,0,0,0,0
+access_trusteed_tx_agent_none,trusteed.tx.agent none,model_trusteed_tx_agent,,0,0,0,0

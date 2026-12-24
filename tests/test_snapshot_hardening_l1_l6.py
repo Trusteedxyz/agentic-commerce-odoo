@@ -74,7 +74,8 @@ class TestReplayedTokenTravelsAnonymous:
         _w._enforce(order, server)
         body = _evaluate_body(server)
         assert body["agentId"] is None
-        assert body["orderContext"]["agentTrustScore"] is None
+        # Sin puntuación la clave se OMITE; nunca se manda ``null``.
+        assert "agentTrustScore" not in body["orderContext"]
         assert body["endpointClass"] == "agentic_endpoint"
         assert body["orderContext"]["cartAttributes"]["_agent_token_replay"] == "true"
         assert _w._did_writes(order) == []

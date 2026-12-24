@@ -22,7 +22,7 @@
             <!--
                 Odoo 18 redesigned the kanban card footer (no more
                 oe_kanban_bottom_right/left divs — verified empirically
-                2026-07-23 against the real sale.view_sale_order_kanban
+                against the real sale.view_sale_order_kanban
                 arch, which now uses a flex <footer>). Inject the trust
                 badge right before the status field inside that footer.
             -->

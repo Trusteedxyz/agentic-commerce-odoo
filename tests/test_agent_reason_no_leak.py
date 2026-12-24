@@ -188,8 +188,8 @@ class TestOfflineValve:
 
     def test_valve_message_is_generic_and_has_no_rule_code_or_numbers(self):
         msg = self._cap_block()
-        assert _ar.REASON_MERCHANT_POLICY in msg and "R030" not in msg and not re.search(r"\d", msg.split("evaluationId=")[0])
-        assert "evaluationId=" in msg and msg.startswith("trusteed:")
+        assert "R030" not in msg and not re.search(r"\d", msg) and "http" not in msg and "trusteed" not in msg
+        assert "store's conditions" in msg
 
     def test_item_count_never_leaks(self):
         rule = {"ruleCode": "R018.cart-composition-guard", "enabled": True, "mode": "enforce", "appliesTo": "ALL",

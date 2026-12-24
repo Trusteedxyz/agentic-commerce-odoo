@@ -1,4 +1,4 @@
-# Translation of trusteed (Spanish)
+#
 msgid ""
 msgstr ""
 "Project-Id-Version: trusteed\n"
@@ -8,53 +8,155 @@ msgstr ""
 "Content-Transfer-Encoding: 8bit\n"
 
 #. module: trusteed
-msgid "Trusteed Trust Center"
-msgstr "Trusteed Trust Center"
-
-#. module: trusteed
-msgid "Trust Center"
-msgstr "Centro de Confianza"
-
-#. module: trusteed
-msgid "My Sales"
-msgstr "Mis ventas"
-
-#. module: trusteed
-msgid "Trusteed — My Sales"
-msgstr "Trusteed — Mis ventas"
-
-#. module: trusteed
-msgid "Settings"
-msgstr "Configuración"
-
-#. module: trusteed
-msgid "Trusteed User"
-msgstr "Usuario Trusteed"
-
-#. module: trusteed
-msgid "Trusteed Administrator"
-msgstr "Administrador Trusteed"
-
-#. module: trusteed
-msgid "Merchant ID"
-msgstr "ID de Comerciante"
-
-#. module: trusteed
-msgid "Bootstrap Secret"
-msgstr "Secreto de Arranque"
-
-#. module: trusteed
+#: model:ir.model.fields,field_description:trusteed.field_res_config_settings__trusteed_api_base
+#: model_terms:ir.ui.view,arch_db:trusteed.res_config_settings_view_trusteed
 msgid "API Base URL"
 msgstr "URL Base de la API"
 
 #. module: trusteed
-msgid "Trusteed Settings"
-msgstr "Configuración de Trusteed"
+#: model:ir.model.fields,help:trusteed.field_res_config_settings__trusteed_returns_page_url
+#: model_terms:ir.ui.view,arch_db:trusteed.res_config_settings_view_trusteed
+msgid ""
+"Address of the page of your store that explains returns and the right of "
+"withdrawal. The addon tells Trusteed its address. If you leave it empty, "
+"nothing is sent."
+msgstr ""
+"Dirección de la página de tu tienda que explica las devoluciones y el "
+"derecho de desistimiento. El addon comunica su dirección a Trusteed. Si la "
+"dejas vacía, no se envía nada."
 
 #. module: trusteed
+#: model:ir.model.fields,field_description:trusteed.field_res_config_settings__trusteed_bootstrap_secret
+#: model:ir.model.fields,field_description:trusteed.field_trusteed_setup_wizard__bootstrap_secret
+#: model_terms:ir.ui.view,arch_db:trusteed.res_config_settings_view_trusteed
+msgid "Bootstrap Secret"
+msgstr "Secreto de Arranque"
+
+#. module: trusteed
+#: model:ir.model.fields,field_description:trusteed.field_res_config_settings__trusteed_merchant_id
+#: model:ir.model.fields,field_description:trusteed.field_trusteed_company_enforcement_map__merchant_id
+#: model:ir.model.fields,field_description:trusteed.field_trusteed_setup_wizard__merchant_id
+#: model_terms:ir.ui.view,arch_db:trusteed.res_config_settings_view_trusteed
+msgid "Merchant ID"
+msgstr "ID de Comerciante"
+
+#. module: trusteed
+#: model:ir.ui.menu,name:trusteed.menu_trusteed_ventas
+msgid "My Sales"
+msgstr "Mis ventas"
+
+#. module: trusteed
+#. odoo-python
+#: code:addons/trusteed/models/sale_order_cobro.py:0
+msgid "Order confirmed after payment: review"
+msgstr "Pedido confirmado tras el pago: revisar"
+
+#. module: trusteed
+#. odoo-python
+#: code:addons/trusteed/models/payment_transaction.py:0
+#: code:addons/trusteed/tests/test_odoo_cobro.py:0
+#: model_terms:ir.ui.view,arch_db:trusteed.view_sales_order_filter_paid_unconfirmed
+msgid "Paid, not confirmed"
+msgstr "Pagados sin confirmar"
+
+#. module: trusteed
+#: model:ir.model.fields,field_description:trusteed.field_res_config_settings__trusteed_returns_page_url
+#: model_terms:ir.ui.view,arch_db:trusteed.res_config_settings_view_trusteed
 msgid "Returns and withdrawal page (address)"
 msgstr "Página de devoluciones y desistimiento (dirección)"
 
 #. module: trusteed
-msgid "Address of the page of your store that explains returns and the right of withdrawal. The addon tells Trusteed its address. If you leave it empty, nothing is sent."
-msgstr "Dirección de la página de tu tienda que explica las devoluciones y el derecho de desistimiento. El addon comunica su dirección a Trusteed. Si la dejas vacía, no se envía nada."
+#. odoo-python
+#: code:addons/trusteed/utils/person_message.py:0
+msgid "Rule “%s” blocks this order."
+msgstr "La regla «%s» bloquea este pedido."
+
+#. module: trusteed
+#: model:ir.ui.menu,name:trusteed.menu_trusteed_settings
+msgid "Settings"
+msgstr "Configuración"
+
+#. module: trusteed
+#. odoo-python
+#: code:addons/trusteed/models/sale_order_cobro.py:0
+msgid ""
+"The order breaks the rule “%s”, but it was confirmed because the payment had"
+" already been taken. Please review it."
+msgstr ""
+"El pedido incumple la regla «%s», pero se ha confirmado porque el pago ya "
+"estaba hecho. Revísalo."
+
+#. module: trusteed
+#. odoo-python
+#: code:addons/trusteed/utils/person_message.py:0
+msgid "The store does not accept this payment method for this order."
+msgstr "La tienda no acepta este método de pago para este pedido."
+
+#. module: trusteed
+#. odoo-python
+#: code:addons/trusteed/utils/person_message.py:0
+msgid "The store does not deliver this order to that destination."
+msgstr "La tienda no entrega este pedido en ese destino."
+
+#. module: trusteed
+#. odoo-python
+#: code:addons/trusteed/utils/person_message.py:0
+msgid "The store is not accepting this order right now."
+msgstr "La tienda no acepta este pedido en este momento."
+
+#. module: trusteed
+#. odoo-python
+#: code:addons/trusteed/utils/person_message.py:0
+msgid ""
+"This order doesn't meet the store's conditions. Contact the store if you "
+"think this is a mistake."
+msgstr ""
+"Este pedido no cumple las condiciones de la tienda. Contacta con ella si "
+"crees que es un error."
+
+#. module: trusteed
+#. odoo-python
+#: code:addons/trusteed/models/payment_transaction.py:0
+msgid ""
+"This order has a completed payment but was not confirmed. Decide whether to "
+"confirm it or refund it."
+msgstr ""
+"Este pedido tiene un pago hecho, pero no se confirmó. Revisa si lo confirmas"
+" o devuelves el dinero."
+
+#. module: trusteed
+#: model:ir.ui.menu,name:trusteed.menu_trusteed_trust
+msgid "Trust Center"
+msgstr "Centro de Confianza"
+
+#. module: trusteed
+#: model:res.groups,name:trusteed.group_admin
+msgid "Trusteed Administrator"
+msgstr "Administrador Trusteed"
+
+#. module: trusteed
+#: model:ir.actions.act_window,name:trusteed.action_trusteed_settings
+msgid "Trusteed Settings"
+msgstr "Configuración de Trusteed"
+
+#. module: trusteed
+#: model:ir.actions.client,name:trusteed.action_trusteed_client
+#: model_terms:ir.ui.view,arch_db:trusteed.res_config_settings_view_trusteed
+msgid "Trusteed Trust Center"
+msgstr "Trusteed Trust Center"
+
+#. module: trusteed
+#: model:res.groups,name:trusteed.group_user
+msgid "Trusteed User"
+msgstr "Usuario Trusteed"
+
+#. module: trusteed
+#: model:ir.actions.client,name:trusteed.action_trusteed_ventas
+msgid "Trusteed — My Sales"
+msgstr "Trusteed — Mis ventas"
+
+#. module: trusteed
+#. odoo-python
+#: code:addons/trusteed/models/sale_order_cobro.py:0
+msgid "%s (no active salesperson or sales manager to assign it to)"
+msgstr "%s (sin vendedor ni responsable de ventas activo a quien asignarlo)"

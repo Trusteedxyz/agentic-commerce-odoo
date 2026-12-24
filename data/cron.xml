@@ -7,8 +7,7 @@
     trusteed.enforcement.snapshot abstract model.
 
     Note: `numbercall` was removed from ir.cron in this Odoo 18.0 build
-    (verified empirically 2026-07-23 — the F0D-SPIKE-RESULT.md #3 claim
-    that it was still present did not hold). A recurring cron with no
+    (verified empirically). A recurring cron with no
     call-count limit just omits the field; `active=True` + interval
     fields alone make it run indefinitely.
 -->
@@ -43,6 +42,17 @@ env['trusteed.enforcement.snapshot'].sudo().get_snapshot()
         <field name="code">env['trusteed.policy.pages.sync'].sudo().cron_sync()</field>
         <field name="interval_number">1</field>
         <field name="interval_type">days</field>
+        <field name="active">True</field>
+        <field name="priority">20</field>
+    </record>
+    <!-- Pedidos de AGENTE con credencial, cobrados y sin confirmar (la regla los rechaza): se marcan y se avisa una vez; repetible, por lotes. A una persona nunca: la confirma Odoo. -->
+    <record id="ir_cron_paid_unconfirmed" model="ir.cron">
+        <field name="name">Trusteed: Flag paid but unconfirmed orders</field>
+        <field name="model_id" ref="sale.model_sale_order"/>
+        <field name="state">code</field>
+        <field name="code">env['payment.transaction'].sudo()._trusteed_mark_paid_unconfirmed(agents_only=True, commit=True)</field>
+        <field name="interval_number">1</field>
+        <field name="interval_type">hours</field>
         <field name="active">True</field>
         <field name="priority">20</field>
     </record>

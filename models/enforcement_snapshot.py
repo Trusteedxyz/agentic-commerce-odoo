@@ -29,6 +29,13 @@ _logger = logging.getLogger(__name__)
 
 # (merchant_id, company_id) → (jws_compact, expire_ts)
 _SNAPSHOT_CACHE: dict[tuple[str, int], tuple[str, float]] = {}
+# (merchant_id, company_id) → hasta cuándo no se vuelve a intentar la descarga tras un fallo. Con Trusteed sin
+# responder cada intento cuesta hasta 8 s; sin esto, cada pago repetiría la espera.
+_FAILED_UNTIL: dict[tuple[str, int], float] = {}
+FAILURE_BACKOFF_SECONDS = 45
+# shortcut: tiempos de espera fijos; cada 4 s (y cada 2 s de las claves) vale POR SEPARADO para conectar y para leer (requests), así que el total no está acotado a 8 s; subir o fijar un plazo global si una red legítima es más lenta.
+SNAPSHOT_TIMEOUT_SECONDS = 4
+JWKS_TIMEOUT_SECONDS = 2
 # api_base → {kid: raw_32_bytes}
 _JWKS_CACHE: dict[str, dict[str, bytes]] = {}
 # api_base → expire_ts
@@ -260,7 +267,7 @@ def _fetch_jwks(api_base: str, *, force_refresh: bool = False) -> dict[str, byte
         return cached
     url = f"{api_base.rstrip('/')}/.well-known/jwks.json"
     try:
-        resp = requests.get(url, timeout=5, verify=True, allow_redirects=False)
+        resp = requests.get(url, timeout=JWKS_TIMEOUT_SECONDS, verify=True, allow_redirects=False)
         if resp.status_code != 200:
             return cached
         data = resp.json()
@@ -328,6 +335,11 @@ def pull_snapshot_result(
         # uno nuevo en vez de servir «sin snapshot» hasta que caduque.
         _SNAPSHOT_CACHE.pop(cache_key, None)
         cached_jws = None
+    if _FAILED_UNTIL.get(cache_key, 0) > now:
+        _logger.info("CEL pull_snapshot: download failed %ss ago at most; not retrying yet", FAILURE_BACKOFF_SECONDS)
+        if cached_jws:
+            return _verify_cached(cached_jws, api_base)
+        return SNAPSHOT_UNAVAILABLE, None
     url = f"{api_base.rstrip('/')}/v1/rules/snapshot/{merchant_id}"
     ts = int(now)
     mac = hmac.new(
@@ -341,10 +353,11 @@ def pull_snapshot_result(
         "Accept": "application/jose",
     }
     try:
-        resp = requests.get(url, headers=headers, timeout=8, verify=True,
+        resp = requests.get(url, headers=headers, timeout=SNAPSHOT_TIMEOUT_SECONDS, verify=True,
                             allow_redirects=False, stream=True)
     except Exception as exc:
         _logger.warning("CEL pull_snapshot: request error: %s", exc)
+        _FAILED_UNTIL[cache_key] = now + FAILURE_BACKOFF_SECONDS
         if cached_jws:
             return _verify_cached(cached_jws, api_base)
         return SNAPSHOT_UNAVAILABLE, None
@@ -355,6 +368,7 @@ def pull_snapshot_result(
         return _verify_cached(cached_jws, api_base)
     if resp.status_code != 200:
         _logger.warning("CEL pull_snapshot: HTTP %s from %s", resp.status_code, url)
+        _FAILED_UNTIL[cache_key] = now + FAILURE_BACKOFF_SECONDS
         if cached_jws:
             return _verify_cached(cached_jws, api_base)
         return SNAPSHOT_UNAVAILABLE, None
@@ -372,6 +386,9 @@ def pull_snapshot_result(
         _logger.error(
             "CEL pull_snapshot: JWS verification failed (%s); refusing to cache", status
         )
+        if status == SNAPSHOT_UNAVAILABLE:
+            # Claves caídas: sin recordarlo, cada petición paga otra vez la descarga de claves.
+            _FAILED_UNTIL[cache_key] = now + FAILURE_BACKOFF_SECONDS
         return status, None
     # Derive TTL from validUntil, clamp to [60, 300] seconds
     ttl = 300
@@ -385,6 +402,7 @@ def pull_snapshot_result(
             ttl = max(60, min(300, int(vu_ts - now)))
         except Exception:
             pass
+    _FAILED_UNTIL.pop(cache_key, None)
     _SNAPSHOT_CACHE[cache_key] = (jws, now + ttl)
     return SNAPSHOT_OK, payload
 

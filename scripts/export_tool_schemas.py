@@ -17,7 +17,7 @@ Output format mirrors the canonical SSOT
   }
 
 HONESTY CONTRACT: each `routing.target` references a REAL backend, or is marked
-`backendStatus: "planned"` when no backend is deployed. The previous revision of
+`backendStatus: "planned"` when no backend is deployed. An earlier version of
 this script emitted a single `mcpToolName` pointing at MCP tools that were never
 registered — that field has been removed in favour of `routing` (see
 `catalog-types.ts ToolRoutingSchema`).

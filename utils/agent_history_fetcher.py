@@ -3,7 +3,7 @@
 R042 velocity-cap counter: completed sales orders for ``agent_id_hash``
 within a sliding time window.
 
-DEFERRED-WIRING NOTE (2026-05-23): the Odoo ``sale.order`` model does not yet
+DEFERRED-WIRING NOTE: the Odoo ``sale.order`` model does not yet
 carry an ``amcp_agent_id_hash`` column. Spec-048 wave A landed this column
 on `sales_order` for Magento and the `ps_amcp_agent_order_links` join table
 for PrestaShop, but the Odoo migration is pending Sprint E.2.

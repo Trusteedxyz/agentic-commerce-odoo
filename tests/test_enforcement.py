@@ -99,6 +99,7 @@ _ensure_pkg(_UTILS_PKG)
 # Load utils.ssrf (no Odoo deps, no relative imports)
 _ssrf_mod = _load_module("utils/ssrf.py", f"{_UTILS_PKG}.ssrf", _UTILS_PKG)
 _load_module("utils/agent_reason.py", f"{_UTILS_PKG}.agent_reason", _UTILS_PKG)
+_load_module("utils/person_message.py", f"{_UTILS_PKG}.person_message", _UTILS_PKG)
 # Make it accessible as _ROOT.utils.ssrf for relative resolution
 sys.modules[_UTILS_PKG].ssrf = _ssrf_mod  # type: ignore[attr-defined]
 # Also register under the plain key that the relative import will synthesise

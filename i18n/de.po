@@ -1,4 +1,4 @@
-# Translation of trusteed (German)
+#
 msgid ""
 msgstr ""
 "Project-Id-Version: trusteed\n"
@@ -8,73 +8,148 @@ msgstr ""
 "Content-Transfer-Encoding: 8bit\n"
 
 #. module: trusteed
-msgid "Trusteed Trust Center"
-msgstr "Trusteed Vertrauenszentrum"
-
-#. module: trusteed
-msgid "Trust Center"
-msgstr "Vertrauenszentrum"
-
-#. module: trusteed
-msgid "Settings"
-msgstr "Einstellungen"
-
-#. module: trusteed
-msgid "Trusteed User"
-msgstr "Trusteed Benutzer"
-
-#. module: trusteed
-msgid "Trusteed Administrator"
-msgstr "Trusteed Administrator"
-
-#. module: trusteed
-msgid "Merchant ID"
-msgstr "Händler-ID"
-
-#. module: trusteed
-msgid "Bootstrap Secret"
-msgstr "Bootstrap-Geheimnis"
-
-#. module: trusteed
+#: model:ir.model.fields,field_description:trusteed.field_res_config_settings__trusteed_api_base
+#: model_terms:ir.ui.view,arch_db:trusteed.res_config_settings_view_trusteed
 msgid "API Base URL"
 msgstr "API-Basis-URL"
 
 #. module: trusteed
-msgid "Trusteed Settings"
-msgstr "Trusteed Einstellungen"
+#: model:ir.model.fields,field_description:trusteed.field_res_config_settings__trusteed_bootstrap_secret
+#: model:ir.model.fields,field_description:trusteed.field_trusteed_setup_wizard__bootstrap_secret
+#: model_terms:ir.ui.view,arch_db:trusteed.res_config_settings_view_trusteed
+msgid "Bootstrap Secret"
+msgstr "Bootstrap-Geheimnis"
 
 #. module: trusteed
-msgid "Welcome"
-msgstr "Willkommen"
-
-#. module: trusteed
-msgid "Connect"
-msgstr "Verbinden"
-
-#. module: trusteed
-msgid "Enter Credentials"
-msgstr "Anmeldedaten Eingeben"
-
-#. module: trusteed
-msgid "Test Connection"
-msgstr "Verbindung Testen"
-
-#. module: trusteed
-msgid "Connection Successful"
-msgstr "Verbindung Erfolgreich"
-
-#. module: trusteed
-msgid "Connection Failed"
-msgstr "Verbindung Fehlgeschlagen"
-
-#. module: trusteed
-msgid "Re-authenticate"
-msgstr "Erneut Authentifizieren"
-
-#. module: trusteed
+#: model:ir.model.fields,field_description:trusteed.field_trusteed_company_enforcement_map__company_id
 msgid "Company"
 msgstr "Unternehmen"
 
 #. module: trusteed
-msgid "Active Companies"
-msgstr "Aktive Unternehmen"
+#: model:ir.model.fields.selection,name:trusteed.selection__trusteed_setup_wizard__state__credentials
+msgid "Enter Credentials"
+msgstr "Anmeldedaten Eingeben"
+
+#. module: trusteed
+#: model:ir.model.fields,field_description:trusteed.field_res_config_settings__trusteed_merchant_id
+#: model:ir.model.fields,field_description:trusteed.field_trusteed_company_enforcement_map__merchant_id
+#: model:ir.model.fields,field_description:trusteed.field_trusteed_setup_wizard__merchant_id
+#: model_terms:ir.ui.view,arch_db:trusteed.res_config_settings_view_trusteed
+msgid "Merchant ID"
+msgstr "Händler-ID"
+
+#. module: trusteed
+#. odoo-python
+#: code:addons/trusteed/models/sale_order_cobro.py:0
+msgid "Order confirmed after payment: review"
+msgstr "Bestellung nach Zahlung bestätigt: prüfen"
+
+#. module: trusteed
+#. odoo-python
+#: code:addons/trusteed/models/payment_transaction.py:0
+#: code:addons/trusteed/tests/test_odoo_cobro.py:0
+#: model_terms:ir.ui.view,arch_db:trusteed.view_sales_order_filter_paid_unconfirmed
+msgid "Paid, not confirmed"
+msgstr "Bezahlt, nicht bestätigt"
+
+#. module: trusteed
+#. odoo-python
+#: code:addons/trusteed/utils/person_message.py:0
+msgid "Rule “%s” blocks this order."
+msgstr "Die Regel „%s“ blockiert diese Bestellung."
+
+#. module: trusteed
+#: model:ir.ui.menu,name:trusteed.menu_trusteed_settings
+msgid "Settings"
+msgstr "Einstellungen"
+
+#. module: trusteed
+#: model:ir.model.fields.selection,name:trusteed.selection__trusteed_setup_wizard__state__test
+#: model_terms:ir.ui.view,arch_db:trusteed.view_trusteed_setup_wizard_form
+msgid "Test Connection"
+msgstr "Verbindung Testen"
+
+#. module: trusteed
+#. odoo-python
+#: code:addons/trusteed/models/sale_order_cobro.py:0
+msgid ""
+"The order breaks the rule “%s”, but it was confirmed because the payment had"
+" already been taken. Please review it."
+msgstr ""
+"Die Bestellung verstößt gegen die Regel „%s“, wurde aber bestätigt, weil die"
+" Zahlung bereits erfolgt war. Bitte prüfe sie."
+
+#. module: trusteed
+#. odoo-python
+#: code:addons/trusteed/utils/person_message.py:0
+msgid "The store does not accept this payment method for this order."
+msgstr "Der Shop akzeptiert diese Zahlungsart für diese Bestellung nicht."
+
+#. module: trusteed
+#. odoo-python
+#: code:addons/trusteed/utils/person_message.py:0
+msgid "The store does not deliver this order to that destination."
+msgstr "Der Shop liefert diese Bestellung nicht an dieses Ziel."
+
+#. module: trusteed
+#. odoo-python
+#: code:addons/trusteed/utils/person_message.py:0
+msgid "The store is not accepting this order right now."
+msgstr "Der Shop nimmt diese Bestellung derzeit nicht an."
+
+#. module: trusteed
+#. odoo-python
+#: code:addons/trusteed/utils/person_message.py:0
+msgid ""
+"This order doesn't meet the store's conditions. Contact the store if you "
+"think this is a mistake."
+msgstr ""
+"Diese Bestellung erfüllt die Bedingungen des Shops nicht. Kontaktiere den "
+"Shop, falls du das für einen Fehler hältst."
+
+#. module: trusteed
+#. odoo-python
+#: code:addons/trusteed/models/payment_transaction.py:0
+msgid ""
+"This order has a completed payment but was not confirmed. Decide whether to "
+"confirm it or refund it."
+msgstr ""
+"Diese Bestellung wurde bezahlt, aber nicht bestätigt. Entscheide, ob du sie "
+"bestätigst oder die Zahlung erstattest."
+
+#. module: trusteed
+#: model:ir.ui.menu,name:trusteed.menu_trusteed_trust
+msgid "Trust Center"
+msgstr "Vertrauenszentrum"
+
+#. module: trusteed
+#: model:res.groups,name:trusteed.group_admin
+msgid "Trusteed Administrator"
+msgstr "Trusteed Administrator"
+
+#. module: trusteed
+#: model:ir.actions.act_window,name:trusteed.action_trusteed_settings
+msgid "Trusteed Settings"
+msgstr "Trusteed Einstellungen"
+
+#. module: trusteed
+#: model:ir.actions.client,name:trusteed.action_trusteed_client
+#: model_terms:ir.ui.view,arch_db:trusteed.res_config_settings_view_trusteed
+msgid "Trusteed Trust Center"
+msgstr "Trusteed Vertrauenszentrum"
+
+#. module: trusteed
+#: model:res.groups,name:trusteed.group_user
+msgid "Trusteed User"
+msgstr "Trusteed Benutzer"
+
+#. module: trusteed
+#: model:ir.model.fields.selection,name:trusteed.selection__trusteed_setup_wizard__state__welcome
+msgid "Welcome"
+msgstr "Willkommen"
+
+#. module: trusteed
+#. odoo-python
+#: code:addons/trusteed/models/sale_order_cobro.py:0
+msgid "%s (no active salesperson or sales manager to assign it to)"
+msgstr "%s (kein aktiver Verkäufer oder Vertriebsleiter, dem es zugewiesen werden kann)"

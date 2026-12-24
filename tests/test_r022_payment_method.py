@@ -115,6 +115,7 @@ _ensure_pkg(_UTILS_PKG)
 
 _ssrf_mod = _load_module("utils/ssrf.py", f"{_UTILS_PKG}.ssrf", _UTILS_PKG)
 _load_module("utils/agent_reason.py", f"{_UTILS_PKG}.agent_reason", _UTILS_PKG)
+_load_module("utils/person_message.py", f"{_UTILS_PKG}.person_message", _UTILS_PKG)
 sys.modules[_UTILS_PKG].ssrf = _ssrf_mod  # type: ignore
 sys.modules.setdefault(f"{_ROOT_PKG}.utils.ssrf", _ssrf_mod)
 
@@ -124,13 +125,20 @@ _verifier_mod = _load_module(
     _MODELS_PKG,
 )
 
+_load_module("models/payment_gate.py", f"{_MODELS_PKG}.payment_gate", _MODELS_PKG)
+_load_module("models/order_payload.py", f"{_MODELS_PKG}.order_payload", _MODELS_PKG)
+_load_module("models/order_data.py", f"{_MODELS_PKG}.order_data", _MODELS_PKG)
+
 _enforcement_mod = _load_module(
     "models/sale_order_enforcement.py",
     f"{_MODELS_PKG}.sale_order_enforcement",
     _MODELS_PKG,
 )
 
-SaleOrderEnforcement = _enforcement_mod.SaleOrderEnforcement
+_load_module("models/cobro_state.py", f"{_MODELS_PKG}.cobro_state", _MODELS_PKG)
+_cobro_mod = _load_module("models/sale_order_cobro.py", f"{_MODELS_PKG}.sale_order_cobro", _MODELS_PKG)
+# En Odoo ambas clases extienden ``sale.order``; aquí se juntan como el registro de modelos las junta.
+SaleOrderEnforcement = type("SaleOrderEnforcement", (_enforcement_mod.SaleOrderEnforcement, _cobro_mod.SaleOrderCobro), {})
 
 # ---------------------------------------------------------------------------
 # Minimal ORM stub helpers
@@ -185,6 +193,7 @@ def _make_order(*, amount_total: float = 100.0, item_count: int = 2):
         parent_id = None
 
     order = object.__new__(SaleOrderEnforcement)
+    order.sudo = lambda: order  # el doble no tiene permisos que saltar
     order.id                         = 42
     order.amount_total               = amount_total
     order.currency_id                = _FakeCurrency()

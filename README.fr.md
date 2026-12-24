@@ -253,6 +253,21 @@ L'examen du rapport a fait apparaître un point qu'il n'avait pas signalé : un 
 
 ## Journal des modifications
 
+### 18.0.1.2.13
+
+- Corrigé : avec un paiement en ligne, une commande refusée par une règle pouvait être débitée et rester non confirmée. Les règles sont maintenant vérifiées avant le débit.
+
+- Corrigé : si une commande déjà payée enfreint une règle, elle est confirmée et une tâche est créée pour la revoir ; elle n'attend votre décision que si un agent avec une accréditation vérifiée l'a payée.
+- Corrigé : le message lu par l'acheteur lors d'un refus est une phrase simple dans sa langue, sans code interne ; le personnel de la boutique voit en plus la règle appliquée.
+- Corrigé : les règles de produits, catégories, stocks, quantités, coupons, cartes cadeaux, boîtes postales et entreprises sans bon de commande s'appliquent désormais à la commande entière.
+- Corrigé : le mode strict ne refuse plus les agents qui respectent vos règles.
+- Modifié : dans les moyens de paiement du panneau, le bouton « Déconnecter » devient « Supprimer les identifiants enregistrés » et demande d'abord une confirmation (« Oui, les supprimer » / « Annuler »).
+- Modifié : la vue d'impact de Mes règles précise que les règles en mode observation ne comptent que si aucune règle précédente n'a bloqué l'achat.
+- Modifié : la liste des outils nomme `await_checkout_approval` « Attendre l'approbation de l'acheteur ».
+- Amélioré : les règles de votre boutique s'appliquent à davantage de commandes. Vérifiez lesquelles sont actives avant de mettre à jour.
+- Vérifiez ces règles avant de mettre à jour, si vous les avez activées : politique de retour (refuse les services achetés par un agent), stock minimum (refuse aux agents les produits épuisés, même si vous continuez à les vendre), entreprise sans bon de commande (s'applique à toute entreprise qui achète via un agent) et unités maximales (aussi pour les devis que votre équipe confirme).
+- Mettez à jour avec `-u trusteed`. D'ici là, les achats restent possibles ; le journal et une tâche indiquent la commande exacte. La vérification avant paiement commence après la mise à jour. Les commandes payées depuis plus d'une heure et jamais confirmées ne le sont pas automatiquement : la mise à jour crée une tâche pour chacune afin que vous décidiez.
+
 ### 18.0.1.2.12
 
 - Modifié : les textes du panneau sur les reçus indiquent désormais qu'un reçu signé est émis lorsqu'un achat passe par le checkout Trusteed avec la protection activée, au lieu d'en promettre un pour chaque vente.

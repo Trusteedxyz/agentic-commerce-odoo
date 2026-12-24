@@ -254,6 +254,21 @@ Investigating the report surfaced something it did not flag: an OAuth scope (`mc
 
 ## Changelog
 
+### 18.0.1.2.13
+
+- Fixed: with online payment, an order rejected by a rule could be charged and left unconfirmed. Rules are now checked before charging.
+
+- Fixed: if an order that was already paid breaks a rule, it is confirmed and a task is created to review it; it only waits for your decision if an agent with a verified credential paid it.
+- Fixed: the message a buyer reads when an order is rejected is a plain sentence in their language, without internal codes; store staff also see which rule applied.
+- Fixed: product, category, stock, quantity, coupon, gift card, PO box and business-without-purchase-order rules now apply to the whole order.
+- Fixed: strict mode no longer rejects agents that comply with your rules.
+- Changed: in the panel's payment methods, the "Disconnect" button is now "Delete saved credentials" and asks for confirmation first ("Yes, delete them" / "Cancel").
+- Changed: the impact view of My rules now notes that rules in observe mode only count if no earlier rule has blocked the purchase.
+- Changed: the tool list labels `await_checkout_approval` as "Wait for the buyer's approval".
+- Improved: your store's rules now apply to more orders. Review which ones are active before updating.
+- Check these rules before updating, if you have them on: return policy (rejects services bought by an agent), minimum stock (rejects agents buying out-of-stock products, even if you keep selling them), business without purchase order (applies to every business buying through an agent) and maximum units (also on quotations your team confirms).
+- Update with `-u trusteed`. Until then customers can keep buying, and the log and a task give you the exact command; the pre-payment check starts once you update. Orders paid more than an hour ago and never confirmed are not confirmed automatically: the update creates a task for each one so you can decide.
+
 ### 18.0.1.2.12
 
 - Changed: the panel's texts about receipts now say that a signed receipt is issued when a purchase goes through the Trusteed checkout with protection on, instead of promising one for every sale.

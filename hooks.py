@@ -20,7 +20,7 @@ import logging
 
 _logger = logging.getLogger(__name__)
 
-# `docs.trusteed.xyz` does not resolve (NXDOMAIN, verified 2026-08-03).
+# `docs.trusteed.xyz` does not resolve (NXDOMAIN).
 _DOCS_URL = "https://trusteed.xyz/en/integrations/odoo"
 
 
@@ -264,7 +264,7 @@ def _report_signal_capabilities(env):
 
 
 def uninstall_hook(env):
-    """Dar de baja la tienda en Trusteed al desinstalar el addon — 2026-09-05.
+    """Dar de baja la tienda en Trusteed al desinstalar el addon.
 
     Odoo no tenía nada equivalente al ``app/uninstalled`` de Shopify: al
     desinstalar, el comercio seguía publicado en

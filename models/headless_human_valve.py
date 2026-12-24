@@ -88,4 +88,11 @@ def _enforce_one(order, company_id: Optional[int]) -> None:
         "CEL[%s] headless human create: offline safety valve BLOCK ruleCode=%s reason=%s",
         eval_id, block["ruleCode"], block["reason"],
     )
-    raise ValidationError(block_message(None, eval_id))
+    from ..utils.person_message import person_message
+    from .payment_gate import is_employee
+
+    employee = is_employee(order.env)
+    message = person_message(order.env, block["ruleCode"], None, block_message(None, eval_id), employee=employee)
+    exc = ValidationError(message)
+    exc.trusteed_rule = block["ruleCode"]
+    raise exc

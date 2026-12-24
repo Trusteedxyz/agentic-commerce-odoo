@@ -1,0 +1,16 @@
+{
+ "ir.actions.server.usage": "Selection",
+ "res.config.settings.trusteed_api_base": "Char",
+ "res.config.settings.trusteed_bootstrap_secret": "Char",
+ "res.config.settings.trusteed_merchant_id": "Char",
+ "res.config.settings.trusteed_paypal_sync_enabled": "Boolean",
+ "res.config.settings.trusteed_returns_page_url": "Char",
+ "res.config.settings.trusteed_tool_dispatch_payment_acp": "Boolean",
+ "res.config.settings.trusteed_tool_dispatch_payment_ap2": "Boolean",
+ "res.config.settings.trusteed_tool_dispatch_payment_x402": "Boolean",
+ "res.config.settings.trusteed_tool_sign_trust_receipt": "Boolean",
+ "res.config.settings.trusteed_tool_verify_agent_signature": "Boolean",
+ "sale.order.x_trusteed_agent_did": "Char",
+ "sale.order.x_trusteed_agent_token": "Char",
+ "sale.order.x_trusteed_payment_method": "Char"
+}

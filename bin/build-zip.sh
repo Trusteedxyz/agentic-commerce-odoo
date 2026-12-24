@@ -9,7 +9,7 @@ set -euo pipefail
 MODULE_SLUG="trusteed"
 REPO_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 VERSION=$(grep '"version"' "${REPO_DIR}/__manifest__.py" | head -1 | sed 's/.*"\([0-9.]*\)".*/\1/')
-OUTPUT_DIR="${REPO_DIR}/dist"
+OUTPUT_DIR="${TRUSTEED_ZIP_OUT:-${REPO_DIR}/dist}"
 OUTPUT="${OUTPUT_DIR}/trusteed-agentic-commerce-odoo-${VERSION}.zip"
 
 echo "==> Packaging ${MODULE_SLUG} v${VERSION}"
@@ -29,6 +29,7 @@ cp "${REPO_DIR}/LICENSE"          "${STAGE}/" 2>/dev/null || true
 cp -r "${REPO_DIR}/controllers/"  "${STAGE}/controllers/"
 cp -r "${REPO_DIR}/data/"         "${STAGE}/data/"
 cp -r "${REPO_DIR}/i18n/"         "${STAGE}/i18n/"
+cp -r "${REPO_DIR}/migrations/"   "${STAGE}/migrations/"
 cp -r "${REPO_DIR}/models/"       "${STAGE}/models/"
 cp -r "${REPO_DIR}/security/"     "${STAGE}/security/"
 cp -r "${REPO_DIR}/static/"       "${STAGE}/static/"

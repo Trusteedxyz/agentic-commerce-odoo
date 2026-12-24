@@ -1,7 +1,7 @@
 """Flujo principal — port Python de packages/shared/src/enforcement/platform-flow.ts.
 
 Fijado por ``packages/shared/src/enforcement/__fixtures__/platform-flow-conformance.json``
-(auditoría spec-048 2026-09-27, plan 04 de reglas de checkout, Task 13) y
+(auditoría spec-048, plan 04 de reglas de checkout) y
 consumido por ``tests/test_platform_flow_conformance.py``.
 
 Invariante (decisión D1 del plan 04): un comprador humano —pedido sin ninguna

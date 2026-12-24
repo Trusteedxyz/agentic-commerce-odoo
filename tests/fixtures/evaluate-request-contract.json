@@ -1,0 +1,220 @@
+{
+ "agent_with_score": {
+  "agentId": "did:web:agente.example",
+  "endpointClass": "agentic_endpoint",
+  "installationId": "5a3c1f0e-8f64-4d57-9a21-0b7c4e2d9a18",
+  "merchantId": "merchant-contract",
+  "orderContext": {
+   "agentTrustScore": 80,
+   "billingCountry": "ES",
+   "cartAttributes": {
+    "_lowest_stock": "5",
+    "_price_delta_bps": "5000",
+    "_product_categories": "All,Bebidas",
+    "_product_platform": "odoo"
+   },
+   "cartTotalCents": 3000,
+   "currency": "EUR",
+   "itemCount": 2,
+   "lineItems": [
+    {
+     "id": "1",
+     "priceCents": 1000,
+     "qty": 1
+    },
+    {
+     "id": "2",
+     "priceCents": 500,
+     "qty": 2
+    }
+   ],
+   "shippingCountry": "ES"
+  },
+  "platform": "ODOO",
+  "timestamp": "2026-12-24T10:00:00+00:00"
+ },
+ "agent_without_score": {
+  "agentId": "did:web:agente.example",
+  "endpointClass": "agentic_endpoint",
+  "installationId": "5a3c1f0e-8f64-4d57-9a21-0b7c4e2d9a18",
+  "merchantId": "merchant-contract",
+  "orderContext": {
+   "billingCountry": "ES",
+   "cartAttributes": {
+    "_lowest_stock": "5",
+    "_price_delta_bps": "5000",
+    "_product_categories": "All,Bebidas",
+    "_product_platform": "odoo"
+   },
+   "cartTotalCents": 3000,
+   "currency": "EUR",
+   "itemCount": 2,
+   "lineItems": [
+    {
+     "id": "1",
+     "priceCents": 1000,
+     "qty": 1
+    },
+    {
+     "id": "2",
+     "priceCents": 500,
+     "qty": 2
+    }
+   ],
+   "shippingCountry": "ES"
+  },
+  "platform": "ODOO",
+  "timestamp": "2026-12-24T10:00:00+00:00"
+ },
+ "discount_line": {
+  "agentId": null,
+  "installationId": "5a3c1f0e-8f64-4d57-9a21-0b7c4e2d9a18",
+  "merchantId": "merchant-contract",
+  "orderContext": {
+   "billingCountry": "ES",
+   "cartAttributes": {
+    "_lowest_stock": "5",
+    "_price_delta_bps": "5000",
+    "_product_categories": "All,Bebidas",
+    "_product_platform": "odoo"
+   },
+   "cartTotalCents": 3000,
+   "currency": "EUR",
+   "itemCount": 2,
+   "lineItems": [
+    {
+     "id": "1",
+     "priceCents": 1000,
+     "qty": 1
+    },
+    {
+     "id": "2",
+     "priceCents": 500,
+     "qty": 2
+    }
+   ],
+   "shippingCountry": "ES"
+  },
+  "platform": "ODOO",
+  "timestamp": "2026-12-24T10:00:00+00:00"
+ },
+ "downpayment_line": {
+  "agentId": null,
+  "installationId": "5a3c1f0e-8f64-4d57-9a21-0b7c4e2d9a18",
+  "merchantId": "merchant-contract",
+  "orderContext": {
+   "billingCountry": "ES",
+   "cartAttributes": {
+    "_lowest_stock": "5",
+    "_price_delta_bps": "5000",
+    "_product_categories": "All,Bebidas",
+    "_product_platform": "odoo"
+   },
+   "cartTotalCents": 3000,
+   "currency": "EUR",
+   "itemCount": 2,
+   "lineItems": [
+    {
+     "id": "1",
+     "priceCents": 1000,
+     "qty": 1
+    },
+    {
+     "id": "2",
+     "priceCents": 500,
+     "qty": 2
+    }
+   ],
+   "shippingCountry": "ES"
+  },
+  "platform": "ODOO",
+  "timestamp": "2026-12-24T10:00:00+00:00"
+ },
+ "five_hundred_one_lines": {
+  "agentId": null,
+  "installationId": "5a3c1f0e-8f64-4d57-9a21-0b7c4e2d9a18",
+  "merchantId": "merchant-contract",
+  "orderContext": {
+   "_context_unavailable": [
+    "lineItems"
+   ],
+   "billingCountry": "ES",
+   "cartAttributes": {
+    "_lowest_stock": "5",
+    "_price_delta_bps": "9000",
+    "_product_categories": "All",
+    "_product_platform": "odoo"
+   },
+   "cartTotalCents": 3000,
+   "currency": "EUR",
+   "itemCount": 501,
+   "shippingCountry": "ES"
+  },
+  "platform": "ODOO",
+  "timestamp": "2026-12-24T10:00:00+00:00"
+ },
+ "person": {
+  "agentId": null,
+  "installationId": "5a3c1f0e-8f64-4d57-9a21-0b7c4e2d9a18",
+  "merchantId": "merchant-contract",
+  "orderContext": {
+   "billingCountry": "ES",
+   "cartAttributes": {
+    "_lowest_stock": "5",
+    "_price_delta_bps": "5000",
+    "_product_categories": "All,Bebidas",
+    "_product_platform": "odoo"
+   },
+   "cartTotalCents": 3000,
+   "currency": "EUR",
+   "itemCount": 2,
+   "lineItems": [
+    {
+     "id": "1",
+     "priceCents": 1000,
+     "qty": 1
+    },
+    {
+     "id": "2",
+     "priceCents": 500,
+     "qty": 2
+    }
+   ],
+   "shippingCountry": "ES"
+  },
+  "platform": "ODOO",
+  "timestamp": "2026-12-24T10:00:00+00:00"
+ },
+ "shipping_line": {
+  "agentId": null,
+  "installationId": "5a3c1f0e-8f64-4d57-9a21-0b7c4e2d9a18",
+  "merchantId": "merchant-contract",
+  "orderContext": {
+   "billingCountry": "ES",
+   "cartAttributes": {
+    "_lowest_stock": "5",
+    "_price_delta_bps": "5000",
+    "_product_categories": "All,Bebidas",
+    "_product_platform": "odoo"
+   },
+   "cartTotalCents": 3000,
+   "currency": "EUR",
+   "itemCount": 2,
+   "lineItems": [
+    {
+     "id": "1",
+     "priceCents": 1000,
+     "qty": 1
+    },
+    {
+     "id": "2",
+     "priceCents": 500,
+     "qty": 2
+    }
+   ],
+   "shippingCountry": "ES"
+  },
+  "platform": "ODOO",
+  "timestamp": "2026-12-24T10:00:00+00:00"
+ }
+}

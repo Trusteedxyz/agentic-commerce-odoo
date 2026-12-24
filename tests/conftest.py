@@ -112,6 +112,9 @@ def _install_full_odoo_stubs() -> None:
     else:
         odoo_mod = sys.modules["odoo"]
 
+    if not hasattr(odoo_mod, "_"):
+        odoo_mod._ = lambda msg, *a, **kw: (msg % a) if a else msg  # type: ignore[attr-defined]
+
     for attr, mod in [
         ("api", odoo_api), ("fields", odoo_fields), ("models", odoo_models),
         ("exceptions", odoo_exc), ("http", odoo_http),
@@ -121,3 +124,23 @@ def _install_full_odoo_stubs() -> None:
 
 
 _install_full_odoo_stubs()
+
+
+# Las pruebas con el Odoo REAL (``--test-enable``) no se recogen con los dobles de pytest.
+collect_ignore = ["test_odoo_cobro.py"]
+
+
+import pytest as _pytest
+
+
+@_pytest.fixture(autouse=True)
+def _forget_download_failures():
+    """La memoria de descargas fallidas es de proceso: una prueba no debe heredar la de otra."""
+    def clear():
+        for module in list(sys.modules.values()):
+            failed = getattr(module, "_FAILED_UNTIL", None)
+            if isinstance(failed, dict):
+                failed.clear()
+    clear()
+    yield
+    clear()

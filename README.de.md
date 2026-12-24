@@ -255,6 +255,21 @@ Bei der Untersuchung des Berichts kam etwas zum Vorschein, das er nicht beanstan
 
 ## Änderungsprotokoll
 
+### 18.0.1.2.13
+
+- Behoben: Bei Online-Zahlung konnte eine von einer Regel abgelehnte Bestellung belastet und unbestätigt bleiben. Die Regeln werden jetzt vor der Belastung geprüft.
+
+- Behoben: Verstößt eine bereits bezahlte Bestellung gegen eine Regel, wird sie bestätigt und es wird eine Aufgabe zur Prüfung angelegt; sie wartet nur dann auf deine Entscheidung, wenn ein Agent mit verifizierter Berechtigung sie bezahlt hat.
+- Behoben: Die Meldung, die der Käufer bei einer Ablehnung liest, ist ein einfacher Satz in seiner Sprache ohne interne Codes; Shop-Mitarbeiter sehen zusätzlich, welche Regel gegriffen hat.
+- Behoben: Die Regeln für Produkte, Kategorien, Bestand, Mengen, Gutscheine, Geschenkkarten, Postfächer und Unternehmen ohne Bestellnummer gelten jetzt für die gesamte Bestellung.
+- Behoben: Der strenge Modus lehnt Agenten, die deine Regeln einhalten, nicht mehr ab.
+- Geändert: In den Zahlungsarten des Panels heißt die Schaltfläche «Trennen» jetzt «Gespeicherte Zugangsdaten löschen» und fragt vorher nach («Ja, löschen» / «Abbrechen»).
+- Geändert: Die Auswirkungsansicht von «Meine Regeln» weist darauf hin, dass Regeln im Beobachtungsmodus nur zählen, wenn keine frühere Regel den Kauf blockiert hat.
+- Geändert: Die Werkzeugliste bezeichnet `await_checkout_approval` als «Auf die Freigabe des Käufers warten».
+- Verbessert: Die Regeln deines Shops gelten jetzt für mehr Bestellungen. Prüfe vor dem Update, welche aktiv sind.
+- Prüfe diese Regeln vor dem Update, falls du sie aktiv hast: Rückgaberichtlinie (lehnt von einem Agenten gekaufte Dienstleistungen ab), Mindestbestand (lehnt Agenten ab, die ausverkaufte Produkte kaufen, auch wenn du sie weiterverkaufst), Unternehmen ohne Bestellnummer (gilt für jedes Unternehmen, das über einen Agenten kauft) und maximale Stückzahl (auch bei Angeboten, die dein Team bestätigt).
+- Aktualisiere mit `-u trusteed`. Bis dahin kann weiter eingekauft werden; Log und eine Aufgabe nennen den genauen Befehl. Die Prüfung vor der Zahlung beginnt mit dem Update. Vor mehr als einer Stunde bezahlte, nie bestätigte Bestellungen werden nicht automatisch bestätigt: Das Update legt für jede eine Aufgabe an, damit du entscheidest.
+
 ### 18.0.1.2.12
 
 - Geändert: Die Texte des Panels zu Belegen sagen jetzt, dass ein signierter Beleg ausgestellt wird, wenn ein Kauf mit aktiviertem Schutz über den Trusteed-Checkout läuft, statt einen für jeden Verkauf zu versprechen.

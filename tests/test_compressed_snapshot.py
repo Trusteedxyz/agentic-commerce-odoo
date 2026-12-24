@@ -188,7 +188,7 @@ def test_a_forged_token_is_still_rejected_against_the_compressed_resolver():
 def test_a_person_passes_and_the_valve_reads_the_cap_of_the_compressed_payload():
     _w._enforce(_w._make_order(token=None), _CompressedServer("valid.deflated-by-real-signer"))
     server = _CompressedServer("valid.deflated-by-real-signer", evaluate="down")
-    with pytest.raises(ValidationError, match="merchant_policy"):
+    with pytest.raises(ValidationError, match="store.s conditions"):
         _w._enforce(_w._make_order(token=None, amount_total=6000.0), server)
 
 
@@ -206,5 +206,6 @@ def test_an_unknown_zip_is_unavailable_and_a_bad_signature_is_tampered():
     with pytest.raises(ValidationError, match="R000-SNAPSHOT-UNAVAILABLE"):
         _w._enforce(_w._make_order(token=_token()), _CompressedServer("zip.unknown"))
     _snapshot_mod._SNAPSHOT_CACHE.clear()
+    _snapshot_mod._FAILED_UNTIL.clear()  # el fallo anterior abre la ventana de espera; aquí se quiere otra descarga
     with pytest.raises(ValidationError, match="R000-SNAPSHOT-INVALID"):
         _w._enforce(_w._make_order(token=_token()), _CompressedServer("bomb.bad-signature"))
