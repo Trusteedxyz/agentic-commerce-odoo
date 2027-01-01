@@ -17,25 +17,26 @@ Trusteed hält nie Ihr Geld und sieht nie Kartennummern: Das Addon wickelt keine
 
 ### Wo jeder Teil steht
 
-| Status | Was |
-|--------|-----|
-| Verfügbar | **Agent Readiness** |
-| Mit Begleitung | Regeln bei der Bestellbestätigung (die neueste Version ist noch nicht in einem echten Odoo geprüft), signierte Belege (Liste und Anhang an Rechnungen), Liefer- und Gutschriftsereignisse, optionale Synchronisierung des PayPal-Kontos, Signaturprüfung von Agentenanfragen (`verify-agent-signature`; in Odoo 18 nur aus Code erreichbar) |
-| In Erprobung (ohne echtes Geld) | Zahlungen, die ein Agent selbst über Trusteed abwickelt (x402) |
-| Geplant | ACP- und AP2-Zahlungen aus diesem Addon starten (`dispatch-payment-acp`, `dispatch-payment-ap2`); das Tool `sign-trust-receipt` |
+| Status                          | Was                                                                                                                                                                                                                                     |
+| ------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Verfügbar                       | **Agent Readiness**                                                                                                                                                                                                                     |
+| Mit Begleitung                  | Regeln bei der Bestellbestätigung (die neueste Version ist noch nicht in einem echten Odoo geprüft), signierte Belege (Liste und Anhang an Rechnungen), Liefer- und Gutschriftsereignisse, optionale Synchronisierung des PayPal-Kontos |
+| In Erprobung                    | Signaturprüfung von Agentenanfragen (`verify-agent-signature`; in Odoo 18 nur aus Code erreichbar)                                                                                                                                      |
+| In Erprobung (ohne echtes Geld) | Zahlungen, die ein Agent selbst über Trusteed abwickelt (x402)                                                                                                                                                                          |
+| Geplant                         | ACP- und AP2-Zahlungen aus diesem Addon starten (`dispatch-payment-acp`, `dispatch-payment-ap2`); das Tool `sign-trust-receipt`                                                                                                         |
 
 ## Screenshots
 
-| Trust Center | My Sales → Meine Bestellungen | My Sales → AI Sales |
-|---------------|-----------------------------------|--------------------------|
+| Trust Center                                     | My Sales → Meine Bestellungen                             | My Sales → AI Sales                               |
+| ------------------------------------------------ | --------------------------------------------------------- | ------------------------------------------------- |
 | ![Trust Center](screenshots/01-trust-center.png) | ![Meine Bestellungen](screenshots/02-my-sales-orders.png) | ![AI Sales](screenshots/03-my-sales-ai-sales.png) |
 
-| My Sales → Schlüssel | My Sales → Audit | Einstellungen |
-|---------------------------|----------------------|----------------|
+| My Sales → Schlüssel                           | My Sales → Audit                            | Einstellungen                                 |
+| ---------------------------------------------- | ------------------------------------------- | --------------------------------------------- |
 | ![Schlüssel](screenshots/04-my-sales-keys.png) | ![Audit](screenshots/05-my-sales-audit.png) | ![Einstellungen](screenshots/06-settings.png) |
 
-| Schnelleinrichtungs-Assistent | Agent Readiness |
-|--------------------------------------|------------------|
+| Schnelleinrichtungs-Assistent                       | Agent Readiness                                        |
+| --------------------------------------------------- | ------------------------------------------------------ |
 | ![Assistent](screenshots/07-quick-setup-wizard.png) | ![Agent Readiness](screenshots/08-agent-readiness.png) |
 
 Wenn ein Kauf über den MCP-Checkout von Trusteed läuft und der Beleg ausgestellt wird, ist er ein signierter Nachweis, in dem jede spätere Änderung erkannt wird (JWS Ed25519, ohne qualifizierten Zeitstempel). Er steht unter **My Sales → AI Sales**. Signierschlüssel und ein Audit-Protokoll finden Sie im selben Menü **My Sales**, und der Bildschirm **Trust Center** zeigt den Gesamt-Vertrauenswert Ihres Shops. Ein Beleg zeigt nicht, wer der Agent oder der Käufer ist. Käufe über andere Wege werden getrennt gemessen.
@@ -58,13 +59,13 @@ Trusteed vereint ein Trust Center, ein Hauptbuch signierter Belege und 5 native 
 
 Alle fünf Tools werden bei der Installation registriert. Die Schalter finden Sie unter **Einstellungen → Trusteed**; die drei Zahlungs-Tools bleiben aus, bis Sie sie einschalten.
 
-| Tool | Standard | Status heute |
-|------|----------|--------------|
-| `verify-agent-signature` | aktiviert | **Mit Begleitung**: Das Backend von Trusteed prüft die RFC-9421-Signatur; in Odoo 18 ist das Tool nur aus Code erreichbar |
-| `dispatch-payment-x402` | **deaktiviert** | **In Erprobung (ohne echtes Geld)**; Opt-in, Sie aktivieren es selbst |
-| `dispatch-payment-acp` | **deaktiviert** | **Geplant**: Das Addon kann heute keine ACP-Zahlung starten. Der Aufruf des Tools endet immer in einer Fehlermeldung, die das erklärt, auch wenn der Schalter an ist. Die ACP-Zahlungen selbst sind in Erprobung (ohne echtes Geld) |
-| `dispatch-payment-ap2` | **deaktiviert** | **Geplant**: Noch kein Backend bereitgestellt, das Tool meldet sich daher immer als nicht verfügbar, egal, was der Schalter sagt |
-| `sign-trust-receipt` | aktiviert | **Geplant**: Noch kein Backend bereitgestellt, das Tool meldet sich daher immer als nicht verfügbar, egal, was der Schalter sagt. Belege stellt weiterhin der Checkout-Ablauf aus, und Sie können sie unter **My Sales → AI Sales** lesen |
+| Tool                     | Standard        | Status heute                                                                                                                                                                                                                              |
+| ------------------------ | --------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `verify-agent-signature` | aktiviert       | **In Erprobung**: Das Backend von Trusteed prüft die RFC-9421-Signatur; noch nicht in einer produktiven Odoo-Installation geprüft; in Odoo 18 ist das Tool nur aus Code erreichbar                                                        |
+| `dispatch-payment-x402`  | **deaktiviert** | **In Erprobung (ohne echtes Geld)**; Opt-in, Sie aktivieren es selbst                                                                                                                                                                     |
+| `dispatch-payment-acp`   | **deaktiviert** | **Geplant**: Das Addon kann heute keine ACP-Zahlung starten. Der Aufruf des Tools endet immer in einer Fehlermeldung, die das erklärt, auch wenn der Schalter an ist. Die ACP-Zahlungen selbst sind in Erprobung (ohne echtes Geld)       |
+| `dispatch-payment-ap2`   | **deaktiviert** | **Geplant**: Noch kein Backend bereitgestellt, das Tool meldet sich daher immer als nicht verfügbar, egal, was der Schalter sagt                                                                                                          |
+| `sign-trust-receipt`     | aktiviert       | **Geplant**: Noch kein Backend bereitgestellt, das Tool meldet sich daher immer als nicht verfügbar, egal, was der Schalter sagt. Belege stellt weiterhin der Checkout-Ablauf aus, und Sie können sie unter **My Sales → AI Sales** lesen |
 
 Wenn Sie einen Schalter einschalten, wird ein Tool ohne bereitgestelltes Backend dadurch nie nutzbar. Der Schalter merkt sich nur Ihre Einstellung für den Zeitpunkt, an dem dieses Backend erscheint.
 
@@ -72,9 +73,9 @@ Wenn Sie einen Schalter einschalten, wird ein Tool ohne bereitgestelltes Backend
 
 ## Kompatibilität
 
-| Komponente | Unterstützt |
-|------------|-------------|
-| Odoo | 18.0 |
+| Komponente     | Unterstützt                                                                                                                             |
+| -------------- | --------------------------------------------------------------------------------------------------------------------------------------- |
+| Odoo           | 18.0                                                                                                                                    |
 | Bereitstellung | Odoo.sh oder On-Premise-Installation; **nicht** verfügbar bei Odoo Online (SaaS), das benutzerdefinierte Drittanbieter-Module blockiert |
 
 ## Voraussetzungen
@@ -127,23 +128,23 @@ Zugangsdaten können Sie auch direkt unter **Einstellungen → Trusteed** eingeb
 
 ### Systemparameter
 
-| `ir.config_parameter`-Schlüssel | Standard | Zweck |
-|-------------------------------------|----------|-------|
-| `trusteed.merchant_id` | _(leer)_ | Von Trusteed ausgestellte Merchant ID |
-| `trusteed.bootstrap_secret` | _(leer)_ | Bootstrap-Secret mit 64 Hex-Zeichen, `password=True`, beschränkt auf `group_admin` |
-| `trusteed.api_base` | `https://api.trusteed.xyz` | Endpunkt des Trusteed-Backends |
+| `ir.config_parameter`-Schlüssel | Standard                   | Zweck                                                                              |
+| ------------------------------- | -------------------------- | ---------------------------------------------------------------------------------- |
+| `trusteed.merchant_id`          | _(leer)_                   | Von Trusteed ausgestellte Merchant ID                                              |
+| `trusteed.bootstrap_secret`     | _(leer)_                   | Bootstrap-Secret mit 64 Hex-Zeichen, `password=True`, beschränkt auf `group_admin` |
+| `trusteed.api_base`             | `https://api.trusteed.xyz` | Endpunkt des Trusteed-Backends                                                     |
 
 ## Admin-Menüs
 
 Nach der Installation erscheint im Odoo-Back-Office für Mitglieder der Gruppe Trusteed Administrator ein Menü **Trusteed** auf oberster Ebene:
 
-| Menü | Beschreibung |
-|------|--------------|
-| Quick Setup | Onboarding-Assistent in 4 Schritten |
-| Trust Center | Überblick über den Vertrauenswert des Shops |
-| My Sales | Meine Bestellungen, AI Sales, Schlüssel und Audit an einem Ort |
-| Agent Readiness | Seite „Können KI-Agenten hier kaufen?“, siehe unten |
-| Einstellungen | Merchant ID, Bootstrap Secret, API-Basis-URL, Adresse der Rückgabeseite, Synchronisierung des PayPal-Kontos und Schalter je Tool |
+| Menü            | Beschreibung                                                                                                                     |
+| --------------- | -------------------------------------------------------------------------------------------------------------------------------- |
+| Quick Setup     | Onboarding-Assistent in 4 Schritten                                                                                              |
+| Trust Center    | Überblick über den Vertrauenswert des Shops                                                                                      |
+| My Sales        | Meine Bestellungen, AI Sales, Schlüssel und Audit an einem Ort                                                                   |
+| Agent Readiness | Seite „Können KI-Agenten hier kaufen?“, siehe unten                                                                              |
+| Einstellungen   | Merchant ID, Bootstrap Secret, API-Basis-URL, Adresse der Rückgabeseite, Synchronisierung des PayPal-Kontos und Schalter je Tool |
 
 Das Admin-Panel ist ein Bundle, das mit den Konnektoren für WooCommerce und PrestaShop geteilt wird. Die Tabelle oben ist die vollständige Liste dessen, was Sie im Odoo-Back-Office öffnen können.
 
@@ -195,11 +196,11 @@ er dann das, was Sie glauben, dass er bekommt?
 Es wird nie eine einzelne Note angezeigt. Drei Spalten, nie gemittelt, weil sie
 unterschiedliche Fragen beantworten und sich zu Recht widersprechen können:
 
-| Spalte | Was sie bedeutet |
-| --- | --- |
-| **Was ein Dritter sagt** | Das Urteil eines externen Scanners, wörtlich zitiert. Nie in eine eigene Skala umgedeutet: Sobald wir die Note eines anderen umrechnen, bewerten wir unsere eigene Prüfung |
-| **Stimmt überein, was Sie sagen, mit dem, was Sie tun?** | 16 Prüfungen, die vergleichen, was Ihr Shop *ankündigt*, mit dem, was er *tatsächlich antwortet*. Das kann kein externer Scanner leisten: Es braucht Ihre Zugangsdaten |
-| **Was wir gesehen haben** | Echter Agentenverkehr im gewählten Zeitraum: welche Agenten kamen, welche Tools sie nutzten, wie weit sie kamen und wo sie scheiterten |
+| Spalte                                                   | Was sie bedeutet                                                                                                                                                           |
+| -------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| **Was ein Dritter sagt**                                 | Das Urteil eines externen Scanners, wörtlich zitiert. Nie in eine eigene Skala umgedeutet: Sobald wir die Note eines anderen umrechnen, bewerten wir unsere eigene Prüfung |
+| **Stimmt überein, was Sie sagen, mit dem, was Sie tun?** | 16 Prüfungen, die vergleichen, was Ihr Shop _ankündigt_, mit dem, was er _tatsächlich antwortet_. Das kann kein externer Scanner leisten: Es braucht Ihre Zugangsdaten     |
+| **Was wir gesehen haben**                                | Echter Agentenverkehr im gewählten Zeitraum: welche Agenten kamen, welche Tools sie nutzten, wie weit sie kamen und wo sie scheiterten                                     |
 
 Eine Prüfung, die nicht laufen konnte, wird als „nicht geprüft“ ausgewiesen,
 mit Begründung. Sie wird nie stillschweigend verworfen und nie als bestanden
@@ -208,24 +209,24 @@ Ordnung“ sind verschiedene Antworten, und die Seite sagt, welche gilt.
 
 ### Was jede Prüfung betrachtet
 
-| Prüfung | Was sie erkennt |
-| --- | --- |
-| C1 | Sie kündigen Tools an, die Ihr Shop nicht bereitstellt |
-| C2 | Sie kündigen ein Checkout-Protokoll an, dessen Endpunkt nicht antwortet |
-| C3 | Der Katalogpreis ist nicht der berechnete Preis |
-| C4 | Als verfügbar angekündigt, obwohl nicht verfügbar |
-| C5 | Ihre Rückgaberichtlinie sagt je nach Fundstelle etwas anderes |
-| C6 | Sie kündigen etwas als verfügbar an, das abgeschaltet ist |
-| C7 | Aktivierte Regeln, die mangels Daten nicht greifen können |
-| C8 | Ihre Regeln beobachten, blockieren aber nicht |
-| C9 | Die angekündigte Identifizierungsmethode funktioniert nicht |
-| C10 | Ein Agent kann jeden Betrag ohne Ihre Bestätigung kaufen |
-| C11 | Die Verkaufsstelle verwendet abgelaufene Regeln |
-| C12 | Vorgänge ohne signierten Beleg |
-| C13 | Angekündigte Adressen, die nicht funktionieren |
-| C14 | Agenten sehen veraltete Daten Ihres Shops |
-| C15 | Identitätsnachweise kurz vor dem Ablauf |
-| C16 | Die zugesagte Lieferzeit ist nicht die, die Sie einhalten |
+| Prüfung | Was sie erkennt                                                         |
+| ------- | ----------------------------------------------------------------------- |
+| C1      | Sie kündigen Tools an, die Ihr Shop nicht bereitstellt                  |
+| C2      | Sie kündigen ein Checkout-Protokoll an, dessen Endpunkt nicht antwortet |
+| C3      | Der Katalogpreis ist nicht der berechnete Preis                         |
+| C4      | Als verfügbar angekündigt, obwohl nicht verfügbar                       |
+| C5      | Ihre Rückgaberichtlinie sagt je nach Fundstelle etwas anderes           |
+| C6      | Sie kündigen etwas als verfügbar an, das abgeschaltet ist               |
+| C7      | Aktivierte Regeln, die mangels Daten nicht greifen können               |
+| C8      | Ihre Regeln beobachten, blockieren aber nicht                           |
+| C9      | Die angekündigte Identifizierungsmethode funktioniert nicht             |
+| C10     | Ein Agent kann jeden Betrag ohne Ihre Bestätigung kaufen                |
+| C11     | Die Verkaufsstelle verwendet abgelaufene Regeln                         |
+| C12     | Vorgänge ohne signierten Beleg                                          |
+| C13     | Angekündigte Adressen, die nicht funktionieren                          |
+| C14     | Agenten sehen veraltete Daten Ihres Shops                               |
+| C15     | Identitätsnachweise kurz vor dem Ablauf                                 |
+| C16     | Die zugesagte Lieferzeit ist nicht die, die Sie einhalten               |
 
 Einige Prüfungen brauchen mehr als Ihre Einstellungen, und die Seite sagt das,
 statt eine Lücke zu lassen:
@@ -254,6 +255,13 @@ Die zentrale Aussage des Berichts trifft zu: Unser Endpunkt für die dynamische 
 Bei der Untersuchung des Berichts kam etwas zum Vorschein, das er nicht beanstandet hatte: Ein OAuth-Scope (`mcp:admin`) wurde in unseren Discovery-Dokumenten veröffentlicht und auf dem Zustimmungsbildschirm angeboten, aber kein Code setzte ihn durch — ein Token mit diesem Scope besaß exakt dieselben Berechtigungen wie `mcp:read`. Dieser Scope wurde plattformweit eingestellt. Die Korrektur befindet sich in unserer privaten API und unserem Dashboard, nicht in diesem Modul, aber wir halten die Danksagung hier fest, wie mit dem Meldenden vereinbart.
 
 ## Änderungsprotokoll
+
+### 18.0.1.2.14
+
+- Das Modul-Panel legt in der Administrationsseite keine globalen JavaScript-Variablen mehr an; diese konnten mit anderen Skripten kollidieren und das Panel leer lassen.
+- Behoben: das Modul-Panel, das frühere Versionen in veraltetem Stand ausgeliefert haben: Die Zähler sagen, dass Käufe eine Freigabe brauchten, statt anzudeuten, dass sie noch warten.
+- Neu: Spalte „Angegebener Name“ für Agenten in den Verkäufen und bei eingeladenen Agenten (Angabe des Agenten, von Trusteed nicht geprüft).
+- Das Modul wie gewohnt aktualisieren (`-u trusteed`) und die Seite im Browser neu laden. Keine Datenbankänderung.
 
 ### 18.0.1.2.13
 
@@ -356,7 +364,7 @@ Bei der Untersuchung des Berichts kam etwas zum Vorschein, das er nicht beanstan
 
 ### 18.0.1.2.0
 
-- Neu: Dashboard zur Agenten-Bereitschaft. *Finden mich Agenten?* gibt es jetzt im Verwaltungsbereich. Es vergleicht in 16 Prüfungen, was Ihr Shop ankündigt, mit dem, was er tatsächlich antwortet, und zeigt alle sechzehn, nicht nur die fehlgeschlagenen. Eine Prüfung, die nicht laufen konnte, nennt den Grund (Shop nicht verbunden, noch keine ausgelieferten Bestellungen, diesmal nichts zu vergleichen), statt eine Lücke zu lassen, die wie ein Fehler aussieht. Siehe „Das Dashboard zur Agenten-Bereitschaft“ oben.
+- Neu: Dashboard zur Agenten-Bereitschaft. _Finden mich Agenten?_ gibt es jetzt im Verwaltungsbereich. Es vergleicht in 16 Prüfungen, was Ihr Shop ankündigt, mit dem, was er tatsächlich antwortet, und zeigt alle sechzehn, nicht nur die fehlgeschlagenen. Eine Prüfung, die nicht laufen konnte, nennt den Grund (Shop nicht verbunden, noch keine ausgelieferten Bestellungen, diesmal nichts zu vergleichen), statt eine Lücke zu lassen, die wie ein Fehler aussieht. Siehe „Das Dashboard zur Agenten-Bereitschaft“ oben.
 - Behoben: Die Diagnose wurde in der API auf Spanisch verfasst und unverändert angezeigt, sodass ein Händler mit dem Panel auf Englisch englische Überschriften über spanischen Befunden las. Die Prüfungen liefern jetzt sprachneutrale Codes, und der Text wird beim Ausliefern in der Sprache zusammengesetzt, die Sie verwenden.
 - Behoben: Prüfung C1 („Sie kündigen Tools an, die Ihr Shop nicht bereitstellt“) zählte den gesamten öffentlichen Katalog als bereitgestellt, wenn keine Tool-Liste konfiguriert war, und meldete 46 von 48 als antwortend, obwohl der Server tatsächlich 12 ausliefert. Der Fehler ging in die schmeichelhafte Richtung, genau die, die dieses Panel aufdecken soll.
 - Behoben: Prüfung C6 („Sie kündigen etwas als verfügbar an, das abgeschaltet ist“) meldete eine Funktion als abgeschaltet, sobald ihr Schalter nicht gesetzt war, auch bei Schaltern, die standardmäßig aktiv sind. Das war in jedem Shop ein Fehlalarm.

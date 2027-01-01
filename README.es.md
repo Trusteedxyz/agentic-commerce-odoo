@@ -17,25 +17,26 @@ Trusteed nunca toca tu dinero ni ve números de tarjeta: el addon no procesa pag
 
 ### Dónde está cada parte
 
-| Estado | Qué |
-|--------|-----|
-| Disponible | **Agent Readiness** |
-| Con acompañamiento | Reglas al confirmar el pedido (la última versión aún sin verificar en un Odoo real), recibos firmados (listado y adjunto a las facturas), eventos de entrega y de abono, sincronización opcional de la cuenta de PayPal, verificación de firma de las peticiones de agentes (`verify-agent-signature`; en Odoo 18 solo se alcanza desde código) |
-| En pruebas (sin dinero real) | Pagos que un agente liquida él mismo a través de Trusteed (x402) |
-| Previsto | Iniciar pagos ACP y AP2 desde este addon (`dispatch-payment-acp`, `dispatch-payment-ap2`); la herramienta `sign-trust-receipt` |
+| Estado                       | Qué                                                                                                                                                                                                                     |
+| ---------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Disponible                   | **Agent Readiness**                                                                                                                                                                                                     |
+| Con acompañamiento           | Reglas al confirmar el pedido (la última versión aún sin verificar en un Odoo real), recibos firmados (listado y adjunto a las facturas), eventos de entrega y de abono, sincronización opcional de la cuenta de PayPal |
+| En pruebas                   | Verificación de firma de las peticiones de agentes (`verify-agent-signature`; en Odoo 18 solo se alcanza desde código)                                                                                                  |
+| En pruebas (sin dinero real) | Pagos que un agente liquida él mismo a través de Trusteed (x402)                                                                                                                                                        |
+| Previsto                     | Iniciar pagos ACP y AP2 desde este addon (`dispatch-payment-acp`, `dispatch-payment-ap2`); la herramienta `sign-trust-receipt`                                                                                          |
 
 ## Capturas de pantalla
 
-| Trust Center | Mis ventas → Mis pedidos | Mis ventas → AI Sales |
-|---------------|-----------------------------|--------------------------|
+| Trust Center                                     | Mis ventas → Mis pedidos                           | Mis ventas → AI Sales                             |
+| ------------------------------------------------ | -------------------------------------------------- | ------------------------------------------------- |
 | ![Trust Center](screenshots/01-trust-center.png) | ![Mis pedidos](screenshots/02-my-sales-orders.png) | ![AI Sales](screenshots/03-my-sales-ai-sales.png) |
 
-| Mis ventas → Claves | Mis ventas → Auditoría | Ajustes |
-|------------------------|----------------------------|---------|
+| Mis ventas → Claves                         | Mis ventas → Auditoría                          | Ajustes                                 |
+| ------------------------------------------- | ----------------------------------------------- | --------------------------------------- |
 | ![Claves](screenshots/04-my-sales-keys.png) | ![Auditoría](screenshots/05-my-sales-audit.png) | ![Ajustes](screenshots/06-settings.png) |
 
-| Asistente de configuración rápida | Agent Readiness |
-|----------------------------------------|------------------|
+| Asistente de configuración rápida                   | Agent Readiness                                        |
+| --------------------------------------------------- | ------------------------------------------------------ |
 | ![Asistente](screenshots/07-quick-setup-wizard.png) | ![Agent Readiness](screenshots/08-agent-readiness.png) |
 
 Cuando una compra pasa por el checkout MCP de Trusteed y el recibo se emite, es un registro firmado en el que cualquier cambio posterior se detecta (JWS Ed25519, sin sello de tiempo cualificado). Se lista en **Mis ventas → AI Sales**. Las claves de firma y un registro de auditoría están en el mismo menú **Mis ventas**, y la pantalla **Trust Center** muestra la puntuación de confianza global de tu tienda. Un recibo no indica quién es el agente ni el comprador. Las compras hechas por otras vías se miden aparte.
@@ -58,13 +59,13 @@ Trusteed reúne un Trust Center, un libro de recibos firmados y 5 herramientas a
 
 Las cinco herramientas se registran al instalar. Los interruptores están en **Ajustes → Trusteed**; las tres herramientas de pago están desactivadas hasta que las actives.
 
-| Herramienta | Por defecto | Estado hoy |
-|-------------|-------------|------------|
-| `verify-agent-signature` | activada | **Con acompañamiento**: el backend de Trusteed comprueba la firma RFC 9421; en Odoo 18 la herramienta solo se alcanza desde código |
-| `dispatch-payment-x402` | **desactivada** | **En pruebas (sin dinero real)**; opt-in, la activas tú |
-| `dispatch-payment-acp` | **desactivada** | **Previsto**: hoy el addon no puede iniciar un pago ACP. Llamar a la herramienta acaba siempre en un error que lo explica, aunque el interruptor esté activado. Los pagos ACP en sí están en pruebas (sin dinero real) |
-| `dispatch-payment-ap2` | **desactivada** | **Previsto**: aún no hay backend desplegado, así que la herramienta se reporta siempre como no disponible, diga lo que diga el interruptor |
-| `sign-trust-receipt` | activada | **Previsto**: aún no hay backend desplegado, así que la herramienta se reporta siempre como no disponible, diga lo que diga el interruptor. Los recibos los sigue emitiendo el flujo de compra y se leen en **Mis ventas → AI Sales** |
+| Herramienta              | Por defecto     | Estado hoy                                                                                                                                                                                                                            |
+| ------------------------ | --------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `verify-agent-signature` | activada        | **En pruebas**: el backend de Trusteed comprueba la firma RFC 9421; aún no verificado en una instalación de Odoo en producción; en Odoo 18 la herramienta solo se alcanza desde código                                                |
+| `dispatch-payment-x402`  | **desactivada** | **En pruebas (sin dinero real)**; opt-in, la activas tú                                                                                                                                                                               |
+| `dispatch-payment-acp`   | **desactivada** | **Previsto**: hoy el addon no puede iniciar un pago ACP. Llamar a la herramienta acaba siempre en un error que lo explica, aunque el interruptor esté activado. Los pagos ACP en sí están en pruebas (sin dinero real)                |
+| `dispatch-payment-ap2`   | **desactivada** | **Previsto**: aún no hay backend desplegado, así que la herramienta se reporta siempre como no disponible, diga lo que diga el interruptor                                                                                            |
+| `sign-trust-receipt`     | activada        | **Previsto**: aún no hay backend desplegado, así que la herramienta se reporta siempre como no disponible, diga lo que diga el interruptor. Los recibos los sigue emitiendo el flujo de compra y se leen en **Mis ventas → AI Sales** |
 
 Activar un interruptor nunca hace utilizable una herramienta sin backend desplegado. El interruptor solo guarda tu preferencia para cuando ese backend exista.
 
@@ -72,9 +73,9 @@ Activar un interruptor nunca hace utilizable una herramienta sin backend despleg
 
 ## Compatibilidad
 
-| Componente | Compatible |
-|------------|------------|
-| Odoo | 18.0 |
+| Componente | Compatible                                                                                                                |
+| ---------- | ------------------------------------------------------------------------------------------------------------------------- |
+| Odoo       | 18.0                                                                                                                      |
 | Despliegue | Odoo.sh o instalación on-premise; **no** disponible en Odoo Online (SaaS), que bloquea módulos de terceros personalizados |
 
 ## Requisitos
@@ -127,23 +128,23 @@ Las credenciales también se pueden introducir directamente en **Ajustes → Tru
 
 ### Parámetros del sistema
 
-| Clave `ir.config_parameter` | Valor por defecto | Propósito |
-|-------------------------------|--------------------|-----------|
-| `trusteed.merchant_id` | _(vacío)_ | Merchant ID emitido por Trusteed |
-| `trusteed.bootstrap_secret` | _(vacío)_ | Secreto de 64 caracteres hexadecimales, `password=True`, restringido a `group_admin` |
-| `trusteed.api_base` | `https://api.trusteed.xyz` | Endpoint del backend de Trusteed |
+| Clave `ir.config_parameter` | Valor por defecto          | Propósito                                                                            |
+| --------------------------- | -------------------------- | ------------------------------------------------------------------------------------ |
+| `trusteed.merchant_id`      | _(vacío)_                  | Merchant ID emitido por Trusteed                                                     |
+| `trusteed.bootstrap_secret` | _(vacío)_                  | Secreto de 64 caracteres hexadecimales, `password=True`, restringido a `group_admin` |
+| `trusteed.api_base`         | `https://api.trusteed.xyz` | Endpoint del backend de Trusteed                                                     |
 
 ## Menús de administración
 
 Tras la instalación, aparece un menú de nivel superior **Trusteed** en el Back Office de Odoo para los miembros del grupo Trusteed Administrator:
 
-| Menú | Descripción |
-|------|-------------|
-| Quick Setup | Asistente de incorporación de 4 pasos |
-| Trust Center | Resumen de la puntuación de confianza de la tienda |
-| Mis ventas | Mis pedidos, AI Sales, Claves y Auditoría en un mismo lugar |
-| Agent Readiness | Página «¿Pueden comprar aquí los agentes de IA?», ver más abajo |
-| Ajustes | Merchant ID, Bootstrap Secret, URL base de la API, dirección de la página de devoluciones, sincronización de la cuenta de PayPal y toggles por herramienta |
+| Menú            | Descripción                                                                                                                                                |
+| --------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Quick Setup     | Asistente de incorporación de 4 pasos                                                                                                                      |
+| Trust Center    | Resumen de la puntuación de confianza de la tienda                                                                                                         |
+| Mis ventas      | Mis pedidos, AI Sales, Claves y Auditoría en un mismo lugar                                                                                                |
+| Agent Readiness | Página «¿Pueden comprar aquí los agentes de IA?», ver más abajo                                                                                            |
+| Ajustes         | Merchant ID, Bootstrap Secret, URL base de la API, dirección de la página de devoluciones, sincronización de la cuenta de PayPal y toggles por herramienta |
 
 El panel de administración es un bundle compartido con los conectores de WooCommerce y PrestaShop. La tabla anterior es la lista completa de lo que puedes abrir desde el Back Office de Odoo.
 
@@ -195,11 +196,11 @@ IA visita tu tienda, ¿se encuentra lo que tú crees que se encuentra?
 Nunca enseña una nota única. Tres columnas, sin promediar, porque responden a
 preguntas distintas y pueden contradecirse con toda legitimidad:
 
-| Columna | Qué es |
-| --- | --- |
-| **Lo que dice un tercero** | El veredicto de un escáner externo, citado tal cual. Nunca reinterpretado a una escala nuestra: en cuanto reescalas la nota de otro, estás corrigiendo tu propio examen |
+| Columna                                      | Qué es                                                                                                                                                                              |
+| -------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| **Lo que dice un tercero**                   | El veredicto de un escáner externo, citado tal cual. Nunca reinterpretado a una escala nuestra: en cuanto reescalas la nota de otro, estás corrigiendo tu propio examen             |
 | **¿Coincide lo que dices con lo que haces?** | 16 comprobaciones que contrastan lo que tu tienda **anuncia** con lo que **responde de verdad**. Esta es la parte que ningún escáner externo puede hacer: necesita tus credenciales |
-| **Lo que hemos visto pasar** | Tráfico agéntico real en la ventana elegida: qué agentes llegaron, qué herramientas usaron, hasta dónde llegaron y dónde fallaron |
+| **Lo que hemos visto pasar**                 | Tráfico agéntico real en la ventana elegida: qué agentes llegaron, qué herramientas usaron, hasta dónde llegaron y dónde fallaron                                                   |
 
 Una comprobación que no se ha podido hacer se informa como «sin comprobar»,
 con el motivo. Nunca se descarta en silencio ni se cuenta como aprobado. «No
@@ -208,24 +209,24 @@ página dice cuál de las dos es.
 
 ### Qué mira cada comprobación
 
-| Comprobación | Qué detecta |
-| --- | --- |
-| C1 | Anuncias herramientas que tu tienda no sirve |
-| C2 | Anuncias un protocolo de compra cuyo endpoint no responde |
-| C3 | El precio del catálogo no es el que se cobra |
-| C4 | Se anuncia disponible lo que no lo está |
-| C5 | Tu política de devoluciones dice cosas distintas según dónde se mire |
-| C6 | Anuncias como disponible algo que está apagado |
-| C7 | Reglas activadas que no pueden actuar por falta de datos |
-| C8 | Tus reglas observan pero no bloquean |
-| C9 | La forma de identificarse que anuncias no funciona |
-| C10 | Un agente puede comprar cualquier importe sin tu confirmación |
-| C11 | El punto de venta usa reglas caducadas |
-| C12 | Operaciones sin comprobante firmado |
-| C13 | Direcciones anunciadas que no funcionan |
-| C14 | Los agentes ven datos desfasados de tu tienda |
-| C15 | Credenciales de identidad a punto de caducar |
-| C16 | El plazo de entrega que prometes no es el que cumples |
+| Comprobación | Qué detecta                                                          |
+| ------------ | -------------------------------------------------------------------- |
+| C1           | Anuncias herramientas que tu tienda no sirve                         |
+| C2           | Anuncias un protocolo de compra cuyo endpoint no responde            |
+| C3           | El precio del catálogo no es el que se cobra                         |
+| C4           | Se anuncia disponible lo que no lo está                              |
+| C5           | Tu política de devoluciones dice cosas distintas según dónde se mire |
+| C6           | Anuncias como disponible algo que está apagado                       |
+| C7           | Reglas activadas que no pueden actuar por falta de datos             |
+| C8           | Tus reglas observan pero no bloquean                                 |
+| C9           | La forma de identificarse que anuncias no funciona                   |
+| C10          | Un agente puede comprar cualquier importe sin tu confirmación        |
+| C11          | El punto de venta usa reglas caducadas                               |
+| C12          | Operaciones sin comprobante firmado                                  |
+| C13          | Direcciones anunciadas que no funcionan                              |
+| C14          | Los agentes ven datos desfasados de tu tienda                        |
+| C15          | Credenciales de identidad a punto de caducar                         |
+| C16          | El plazo de entrega que prometes no es el que cumples                |
 
 Algunas comprobaciones necesitan algo más que tu configuración para ejecutarse, y
 la página lo dice en vez de dejar un hueco:
@@ -251,6 +252,13 @@ La afirmación central del informe es exacta: nuestro endpoint de registro diná
 Al investigar el informe salió a la luz algo que este no señalaba: un scope de OAuth (`mcp:admin`) se publicaba en nuestros documentos de descubrimiento y se ofrecía en la pantalla de consentimiento, pero ningún código lo aplicaba: un token que lo tuviera llevaba exactamente los mismos privilegios que `mcp:read`. Ese scope se ha retirado en toda la plataforma. La corrección reside en nuestra API y nuestro panel privados, no en este módulo, pero dejamos aquí constancia del reconocimiento tal como se acordó con quien informó.
 
 ## Historial de cambios
+
+### 18.0.1.2.14
+
+- El panel del módulo ya no crea variables globales de JavaScript en la página de administración, donde podían chocar con otros scripts y dejar el panel en blanco.
+- Corregido: el panel del módulo, que las versiones anteriores publicaron atrasado: los contadores dicen que las compras «necesitaron aprobación» en vez de dar a entender que siguen esperando.
+- Añadido: columna «Nombre declarado» de los agentes en «Mis ventas» y en agentes invitados (lo dice el propio agente; Trusteed no lo ha verificado).
+- Actualiza el módulo como siempre (`-u trusteed`) y recarga la página del navegador. Sin cambios de base de datos.
 
 ### 18.0.1.2.13
 
@@ -353,7 +361,7 @@ Al investigar el informe salió a la luz algo que este no señalaba: un scope de
 
 ### 18.0.1.2.0
 
-- Nuevo: panel de preparación agéntica. *¿Me encuentran los agentes?* llega al panel de administración. Contrasta lo que tu tienda anuncia con lo que responde de verdad, en 16 comprobaciones, y las enseña las dieciséis, no solo las que fallan. Una comprobación que no se ha podido hacer dice por qué (tienda sin conectar, todavía sin pedidos entregados, nada que comparar esta vez) en vez de dejar un hueco que se lee como avería. Ver «El panel de preparación agéntica» más arriba.
+- Nuevo: panel de preparación agéntica. _¿Me encuentran los agentes?_ llega al panel de administración. Contrasta lo que tu tienda anuncia con lo que responde de verdad, en 16 comprobaciones, y las enseña las dieciséis, no solo las que fallan. Una comprobación que no se ha podido hacer dice por qué (tienda sin conectar, todavía sin pedidos entregados, nada que comparar esta vez) en vez de dejar un hueco que se lee como avería. Ver «El panel de preparación agéntica» más arriba.
 - Corregido: el diagnóstico se escribía en castellano dentro de la API y se mostraba tal cual, así que un comerciante con el panel en inglés leía encabezados en inglés y hallazgos en castellano. Las comprobaciones emiten ahora códigos neutros de idioma y el texto se compone al servirlo, en el idioma que estés usando.
 - Corregido: la comprobación C1 («anuncias herramientas que tu tienda no sirve») daba por servido el catálogo público entero cuando no había lista de herramientas configurada: informaba de 46 de 48 respondiendo cuando el servidor sirve 12. Fallaba en la dirección aduladora, que es justo la que este panel existe para cazar.
 - Corregido: la comprobación C6 («anuncias como disponible algo que está apagado») daba una capacidad por apagada siempre que su bandera no estuviera puesta, incluso en banderas que están encendidas por defecto. Era una falsa alarma en todas las tiendas.

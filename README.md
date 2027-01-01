@@ -19,25 +19,26 @@ Trusteed never holds your money and never sees card numbers: the addon does not 
 
 ### Where each part stands
 
-| State | What |
-|-------|------|
-| Available | **Agent Readiness** |
-| With guided support | Rules at order confirmation (the latest version has not yet been verified on a real Odoo), signed receipts (list and attachment to invoices), delivery and credit-note events, optional PayPal account sync, signature verification for agent requests (`verify-agent-signature`; on Odoo 18 it can only be reached from code) |
-| In testing (no real money) | Payments that an agent settles itself through Trusteed (x402) |
-| Planned | Starting ACP and AP2 payments from this addon (`dispatch-payment-acp`, `dispatch-payment-ap2`); the `sign-trust-receipt` tool |
+| State                      | What                                                                                                                                                                                                        |
+| -------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Available                  | **Agent Readiness**                                                                                                                                                                                         |
+| With guided support        | Rules at order confirmation (the latest version has not yet been verified on a real Odoo), signed receipts (list and attachment to invoices), delivery and credit-note events, optional PayPal account sync |
+| In testing                 | Signature verification for agent requests (`verify-agent-signature`; on Odoo 18 it can only be reached from code)                                                                                           |
+| In testing (no real money) | Payments that an agent settles itself through Trusteed (x402)                                                                                                                                               |
+| Planned                    | Starting ACP and AP2 payments from this addon (`dispatch-payment-acp`, `dispatch-payment-ap2`); the `sign-trust-receipt` tool                                                                               |
 
 ## Screenshots
 
-| Trust Center | My Sales → My Orders | My Sales → AI Sales |
-|---------------|-----------------------|----------------------|
+| Trust Center                                     | My Sales → My Orders                             | My Sales → AI Sales                               |
+| ------------------------------------------------ | ------------------------------------------------ | ------------------------------------------------- |
 | ![Trust Center](screenshots/01-trust-center.png) | ![My Orders](screenshots/02-my-sales-orders.png) | ![AI Sales](screenshots/03-my-sales-ai-sales.png) |
 
-| My Sales → Keys | My Sales → Audit | Settings |
-|-------------------|---------------------|----------|
+| My Sales → Keys                           | My Sales → Audit                            | Settings                                 |
+| ----------------------------------------- | ------------------------------------------- | ---------------------------------------- |
 | ![Keys](screenshots/04-my-sales-keys.png) | ![Audit](screenshots/05-my-sales-audit.png) | ![Settings](screenshots/06-settings.png) |
 
-| Quick Setup Wizard | Agent Readiness |
-|----------------------|------------------|
+| Quick Setup Wizard                                           | Agent Readiness                                        |
+| ------------------------------------------------------------ | ------------------------------------------------------ |
 | ![Quick Setup Wizard](screenshots/07-quick-setup-wizard.png) | ![Agent Readiness](screenshots/08-agent-readiness.png) |
 
 When a purchase goes through Trusteed's MCP checkout and the receipt is issued, it is a signed record in which any later change is detected (JWS Ed25519, without a qualified timestamp). It is listed under **My Sales → AI Sales**. Signing keys and an audit log are in the same **My Sales** menu, and the **Trust Center** screen shows your store's overall trust score. A receipt does not show who the agent or the buyer is. Purchases made over other routes are measured separately.
@@ -60,13 +61,13 @@ Trusteed brings a Trust Center, a signed-receipts ledger and 5 native agentic to
 
 All five tools are registered on install. Toggles live under **Settings → Trusteed**; the three payment tools are off until you turn them on.
 
-| Tool | Default | State today |
-|------|---------|-------------|
-| `verify-agent-signature` | on | **With guided support**: Trusteed's backend checks the RFC 9421 signature; on Odoo 18 the tool can only be reached from code |
-| `dispatch-payment-x402` | **off** | **In testing (no real money)**; opt-in, you enable it yourself |
-| `dispatch-payment-acp` | **off** | **Planned**: the addon cannot start an ACP payment today. Calling the tool always ends in an error that says so, even when the toggle is on. ACP payments themselves are in testing (no real money) |
-| `dispatch-payment-ap2` | **off** | **Planned**: no backend is deployed yet, so the tool always reports itself unavailable, whatever the toggle says |
-| `sign-trust-receipt` | on | **Planned**: no backend is deployed yet, so the tool always reports itself unavailable, whatever the toggle says. Receipts are still issued by the checkout and readable under **My Sales → AI Sales** |
+| Tool                     | Default | State today                                                                                                                                                                                            |
+| ------------------------ | ------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| `verify-agent-signature` | on      | **In testing**: Trusteed's backend checks the RFC 9421 signature; not yet verified on a production Odoo installation; on Odoo 18 the tool can only be reached from code                                |
+| `dispatch-payment-x402`  | **off** | **In testing (no real money)**; opt-in, you enable it yourself                                                                                                                                         |
+| `dispatch-payment-acp`   | **off** | **Planned**: the addon cannot start an ACP payment today. Calling the tool always ends in an error that says so, even when the toggle is on. ACP payments themselves are in testing (no real money)    |
+| `dispatch-payment-ap2`   | **off** | **Planned**: no backend is deployed yet, so the tool always reports itself unavailable, whatever the toggle says                                                                                       |
+| `sign-trust-receipt`     | on      | **Planned**: no backend is deployed yet, so the tool always reports itself unavailable, whatever the toggle says. Receipts are still issued by the checkout and readable under **My Sales → AI Sales** |
 
 Turning a toggle on never makes a tool without a deployed backend usable. The toggle only keeps your preference for when that backend ships.
 
@@ -74,9 +75,9 @@ Turning a toggle on never makes a tool without a deployed backend usable. The to
 
 ## Compatibility
 
-| Component | Supported |
-|-----------|-----------|
-| Odoo | 18.0 |
+| Component  | Supported                                                                                               |
+| ---------- | ------------------------------------------------------------------------------------------------------- |
+| Odoo       | 18.0                                                                                                    |
 | Deployment | Odoo.sh or on-premise; **not** available on Odoo Online (SaaS), which blocks custom third-party modules |
 
 ## Requirements
@@ -129,23 +130,23 @@ Credentials can also be entered directly under **Settings → Trusteed**, withou
 
 ### System parameters
 
-| `ir.config_parameter` key | Default | Purpose |
-|----------------------------|---------|---------|
-| `trusteed.merchant_id` | _(empty)_ | Merchant ID issued by Trusteed |
-| `trusteed.bootstrap_secret` | _(empty)_ | 64-hex-char bootstrap secret, `password=True`, gated to `group_admin` |
-| `trusteed.api_base` | `https://api.trusteed.xyz` | Trusteed backend endpoint |
+| `ir.config_parameter` key   | Default                    | Purpose                                                               |
+| --------------------------- | -------------------------- | --------------------------------------------------------------------- |
+| `trusteed.merchant_id`      | _(empty)_                  | Merchant ID issued by Trusteed                                        |
+| `trusteed.bootstrap_secret` | _(empty)_                  | 64-hex-char bootstrap secret, `password=True`, gated to `group_admin` |
+| `trusteed.api_base`         | `https://api.trusteed.xyz` | Trusteed backend endpoint                                             |
 
 ## Admin menus
 
 After installation, a **Trusteed** top-level menu appears in the Odoo Back Office for members of the Trusteed Administrator group:
 
-| Menu | Description |
-|------|--------------|
-| Quick Setup | 4-step onboarding wizard |
-| Trust Center | Store trust score overview |
-| My Sales | My orders, AI Sales, Keys and Audit in one place |
-| Agent Readiness | "Can AI agents buy here?" page, see below |
-| Settings | Merchant ID, Bootstrap Secret, API base URL, returns page address, PayPal account sync and per-tool toggles |
+| Menu            | Description                                                                                                 |
+| --------------- | ----------------------------------------------------------------------------------------------------------- |
+| Quick Setup     | 4-step onboarding wizard                                                                                    |
+| Trust Center    | Store trust score overview                                                                                  |
+| My Sales        | My orders, AI Sales, Keys and Audit in one place                                                            |
+| Agent Readiness | "Can AI agents buy here?" page, see below                                                                   |
+| Settings        | Merchant ID, Bootstrap Secret, API base URL, returns page address, PayPal account sync and per-tool toggles |
 
 The admin panel is a bundle shared with the WooCommerce and PrestaShop connectors. The table above is the full list of what you can open from the Odoo Back Office.
 
@@ -197,11 +198,11 @@ think it gets?
 It never shows a single score. Three columns, never averaged, because they
 answer different questions and can legitimately disagree:
 
-| Column | What it is |
-| --- | --- |
-| **What a third party says** | The verdict of an external scanner, quoted verbatim. Never reinterpreted into a scale of ours: the moment we rescale someone else's grade, we are grading our own exam |
-| **Does what you say match what you do?** | 16 checks that contrast what your store *advertises* against what it *actually answers*. This is the part no external scanner can do: it needs your credentials |
-| **What we have seen** | Real agent traffic in the selected window: which agents arrived, which tools they used, how far they got, and where they failed |
+| Column                                   | What it is                                                                                                                                                             |
+| ---------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| **What a third party says**              | The verdict of an external scanner, quoted verbatim. Never reinterpreted into a scale of ours: the moment we rescale someone else's grade, we are grading our own exam |
+| **Does what you say match what you do?** | 16 checks that contrast what your store _advertises_ against what it _actually answers_. This is the part no external scanner can do: it needs your credentials        |
+| **What we have seen**                    | Real agent traffic in the selected window: which agents arrived, which tools they used, how far they got, and where they failed                                        |
 
 A check that could not run is reported as "not checked", with the reason. It is
 never silently dropped and never counted as a pass. "We could not look" and
@@ -210,24 +211,24 @@ it is.
 
 ### What each check looks at
 
-| Check | What it detects |
-| --- | --- |
-| C1 | You advertise tools your store does not serve |
-| C2 | You advertise a checkout protocol whose endpoint does not answer |
-| C3 | The catalogue price is not the price charged |
-| C4 | Things are advertised as available when they are not |
-| C5 | Your return policy says different things depending on where you look |
-| C6 | You advertise as available something that is switched off |
-| C7 | Rules switched on that cannot act for lack of data |
-| C8 | Your rules observe but do not block |
-| C9 | The identification method you advertise does not work |
-| C10 | An agent can buy any amount without your confirmation |
-| C11 | The point of sale is using expired rules |
-| C12 | Operations with no signed receipt |
-| C13 | Advertised addresses that do not work |
-| C14 | Agents are seeing stale data from your store |
-| C15 | Identity credentials about to expire |
-| C16 | The delivery time you promise is not the one you meet |
+| Check | What it detects                                                      |
+| ----- | -------------------------------------------------------------------- |
+| C1    | You advertise tools your store does not serve                        |
+| C2    | You advertise a checkout protocol whose endpoint does not answer     |
+| C3    | The catalogue price is not the price charged                         |
+| C4    | Things are advertised as available when they are not                 |
+| C5    | Your return policy says different things depending on where you look |
+| C6    | You advertise as available something that is switched off            |
+| C7    | Rules switched on that cannot act for lack of data                   |
+| C8    | Your rules observe but do not block                                  |
+| C9    | The identification method you advertise does not work                |
+| C10   | An agent can buy any amount without your confirmation                |
+| C11   | The point of sale is using expired rules                             |
+| C12   | Operations with no signed receipt                                    |
+| C13   | Advertised addresses that do not work                                |
+| C14   | Agents are seeing stale data from your store                         |
+| C15   | Identity credentials about to expire                                 |
+| C16   | The delivery time you promise is not the one you meet                |
 
 Some checks need more than your settings to run, and the page says so instead of
 leaving a gap:
@@ -253,6 +254,13 @@ The report's central claim is accurate: our OAuth dynamic client registration en
 Investigating the report surfaced something it did not flag: an OAuth scope (`mcp:admin`) was published across our discovery documents and offered on the consent screen, but no code enforced it — a token holding it carried the exact same privileges as `mcp:read`. That scope has been retired platform-wide. The fix lives in our private API and dashboard, not in this module, but we record the credit here as agreed with the reporter.
 
 ## Changelog
+
+### 18.0.1.2.14
+
+- The module panel no longer creates global JavaScript variables in the admin page, where they could clash with other scripts and leave the panel blank.
+- Fixed: the module panel, which earlier releases shipped out of date: counters say purchases "needed approval" instead of suggesting they are still waiting.
+- Added: a "Declared name" column for agents in My sales and invited agents (what the agent says; not verified by Trusteed).
+- Update the module as usual (`-u trusteed`) and reload the browser page. No database change.
 
 ### 18.0.1.2.13
 
@@ -355,7 +363,7 @@ Investigating the report surfaced something it did not flag: an OAuth scope (`mc
 
 ### 18.0.1.2.0
 
-- New: agent readiness dashboard. *Can agents find me?* now ships in the admin panel. It contrasts what your store advertises against what it actually answers, in 16 checks, and shows all sixteen, not only the ones that fail. A check that could not run says why (store not connected, no delivered orders yet, nothing to compare this time) instead of leaving a gap that reads like a fault. See "The agent readiness dashboard" above.
+- New: agent readiness dashboard. _Can agents find me?_ now ships in the admin panel. It contrasts what your store advertises against what it actually answers, in 16 checks, and shows all sixteen, not only the ones that fail. A check that could not run says why (store not connected, no delivered orders yet, nothing to compare this time) instead of leaving a gap that reads like a fault. See "The agent readiness dashboard" above.
 - Fixed: the diagnosis was written in Spanish inside the API and shown verbatim, so a merchant with the panel in English read English headings above Spanish findings. The checks now emit language-neutral codes and the text is composed when served, in the language you are using.
 - Fixed: check C1 ("you advertise tools your store does not serve") counted the full public catalogue as served when no tool list was configured, reporting 46 of 48 answering when the server actually serves 12. It failed in the flattering direction, which is the one this panel exists to catch.
 - Fixed: check C6 ("you advertise as available something that is switched off") reported a capability as off whenever its flag was unset, even for flags that are on by default. It was a false alarm on every store.
